@@ -1,5 +1,6 @@
 package com.sugeladi.buyunju.config;
 
+import com.sugeladi.buyunju.fortune.DailyFortuneController;
 import com.sugeladi.buyunju.realm.MyRealm;
 import org.apache.shiro.spring.LifecycleBeanPostProcessor;
 import org.apache.shiro.spring.security.interceptor.AuthorizationAttributeSourceAdvisor;
@@ -27,6 +28,8 @@ public class ShiroConfig {
         Map<String, String> filterChainDefinitionMap = new LinkedHashMap<String, String>();
         //配置退出 过滤器,其中的具体的退出代码Shiro已经替我们实现了
         filterChainDefinitionMap.put("/system/logout", "anon");
+        filterChainDefinitionMap.put(DailyFortuneController.PATH, "anon");
+        filterChainDefinitionMap.put(DailyFortuneController.PATH + "/", "anon");
         //过滤链定义，从上向下顺序执行，一般将/**放在最为下边
         //authc:所有url都必须认证通过才可以访问; anon:所有url都都可以匿名访问
 //        filterChainDefinitionMap.put("/static/**", "anon");

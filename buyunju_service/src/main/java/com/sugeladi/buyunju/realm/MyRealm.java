@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 public class MyRealm extends AuthorizingRealm {
 
-    @Autowired
+    @Autowired(required = false)
     private UserService userService;
 
     @Override
@@ -21,6 +21,9 @@ public class MyRealm extends AuthorizingRealm {
 
     @Override
     protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken authenticationToken) throws AuthenticationException {
+        if (userService == null) {
+            throw new AuthenticationException("用户认证服务尚未配置。");
+        }
         //拿到封装好账户密码的token
         UsernamePasswordToken token = (UsernamePasswordToken) authenticationToken;
         String userName = token.getUsername();
