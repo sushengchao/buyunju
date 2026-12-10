@@ -2,6 +2,7 @@ const byId = (id) => document.getElementById(id);
 const shanghai = 'Asia/Shanghai';
 const storageKey = 'buyunju.session';
 const fortuneForm = byId('fortune-form');
+const fortuneSubmit = byId('fortune-submit');
 const fortuneDate = byId('fortune-date');
 const fortuneBirth = byId('fortune-birth');
 const fortuneTimezone = byId('fortune-timezone');
@@ -20,6 +21,7 @@ let captchaTimer;
 let captchaRequest = null;
 let loginRequest = null;
 let customFortuneDate = false;
+let fortuneRequest = null;
 
 class ApiError extends Error {
     constructor(status, message, code) {
@@ -67,6 +69,7 @@ function readSession() {
 }
 
 function setSession(next) {
+    cancelFortuneRequest();
     session = next;
     profile = null;
     profileRequest?.abort();
@@ -117,6 +120,7 @@ function refreshDates() {
 }
 
 function renderRoute() {
+    cancelFortuneRequest();
     const onProfile = location.hash === '#profile';
     const onHistory = location.hash === '#history';
     const onCompatibility = location.hash === '#compatibility';
@@ -184,7 +188,10 @@ byId('birthday-form').addEventListener('submit', async (event) => {
         link.onclick = () => { link.href = dailyLink(); };
         result.hidden = false;
         message('birthday-status');
-        if (location.hash === '#birthday') heading.focus();
+        if (location.hash === '#birthday') {
+            musicView.matchPage(data.zodiacSign);
+            heading.focus();
+        }
     } catch (error) {
         message('birthday-status', errorText(error), 'error');
     } finally {
@@ -211,6 +218,7 @@ function updateReadingMode() {
 }
 
 function showFortune(result, snapshot = null) {
+    musicView.matchPage(result.zodiacSign);
     byId('result-date').textContent = `${result.date} · ${result.timezone}`;
     byId('result-zodiac').textContent = result.zodiacName;
     byId('result-zodiac').hidden = false;
@@ -248,10 +256,18 @@ function clearFortune() {
     renderWeather(byId('fortune-weather'), null);
 }
 
+function cancelFortuneRequest() {
+    if (!fortuneRequest) return;
+    fortuneRequest.abort();
+    fortuneRequest = null;
+    fortuneSubmit.disabled = false;
+    message('fortune-status');
+}
+
+fortuneForm.addEventListener('input', cancelFortuneRequest);
 fortuneForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const submit = byId('fortune-submit');
-    if (submit.disabled) return;
+    if (fortuneRequest) return;
     const withWeather = isWeatherMode();
     const location = citySearch.getLocation();
     if (withWeather && !location) {
@@ -273,24 +289,30 @@ fortuneForm.addEventListener('submit', async (event) => {
         fortuneDate.focus();
         return;
     }
-    submit.disabled = true;
+    const request = new AbortController();
+    fortuneRequest = request;
+    fortuneSubmit.disabled = true;
     const activeSession = session;
     const submittedRoute = window.location.hash;
     clearFortune();
     message('fortune-status', withWeather ? '正在获取天气并生成建议…' : '正在生成运势…');
     try {
         const result = await api(withWeather ? 'fortunes/weather' : 'fortunes/daily', {
-            method: 'POST', body, token: withWeather ? activeSession?.accessToken : undefined
+            method: 'POST', body, token: withWeather ? activeSession?.accessToken : undefined, signal: request.signal
         });
-        if (submittedRoute !== window.location.hash || (withWeather && activeSession !== session)) return;
+        if (fortuneRequest !== request || submittedRoute !== window.location.hash) return;
         if (withWeather) showFortune(result.reading, result);
         else window.location.hash = dailyHash(result.zodiacSign, result.date, result.timezone);
         message('fortune-status');
     } catch (error) {
+        if (fortuneRequest !== request) return;
         if (withWeather && error.status === 401 && session === activeSession) setSession(null);
         message('fortune-status', errorText(error), 'error');
     } finally {
-        submit.disabled = false;
+        if (fortuneRequest === request) {
+            fortuneRequest = null;
+            fortuneSubmit.disabled = false;
+        }
     }
 });
 
@@ -298,6 +320,7 @@ fortuneTimezone.addEventListener('change', refreshDates);
 fortuneDate.addEventListener('change', () => { customFortuneDate = Boolean(fortuneDate.value); });
 for (const mode of fortuneForm.elements.readingMode) mode.addEventListener('change', updateReadingMode);
 byId('use-profile-birth').addEventListener('click', () => {
+    cancelFortuneRequest();
     if (profile?.birthDate) fortuneBirth.value = profile.birthDate;
     fortuneBirth.focus();
 });
@@ -317,6 +340,7 @@ function fillProfile(data) {
     byId('profile-fields').disabled = !data;
     byId('profile-retry').hidden = true;
     compatibilityView.setProfile(data?.zodiacSign);
+    musicView.matchProfile(data?.zodiacSign);
     updateAccount();
 }
 
@@ -498,10 +522,14 @@ byId('logout-button').addEventListener('click', () => {
     byId('profile-login').focus();
 });
 
-const citySearch = setupCitySearch({ byId, api, message, errorText, onLocation: refreshDates });
+const citySearch = setupCitySearch({ byId, api, message, errorText, onLocation: () => {
+    cancelFortuneRequest();
+    refreshDates();
+} });
+const musicView = setupMusic({ byId, message });
 const dailyView = setupDaily({ byId, api, message, todayIn, showFortune, clearFortune });
-const columnsView = setupColumns({ byId, api, message, errorText, today: () => todayIn(shanghai) });
-const compatibilityView = setupCompatibility({ byId, api, message, errorText });
+const columnsView = setupColumns({ byId, api, message, errorText, today: () => todayIn(shanghai), onSign: musicView.matchPage });
+const compatibilityView = setupCompatibility({ byId, api, message, errorText, onSign: musicView.matchPage });
 const historyView = setupHistory({ byId, api, message, errorText,
     getToken: () => session?.accessToken,
     onUnauthorized: () => {
@@ -521,3 +549,4 @@ import { dailyHash, setupDaily } from './daily.js';
 import { setupCompatibility } from './compatibility.js';
 import { setupTools } from './tools.js';
 import { setupColumns } from './columns.js';
+import { setupMusic } from './music.js';

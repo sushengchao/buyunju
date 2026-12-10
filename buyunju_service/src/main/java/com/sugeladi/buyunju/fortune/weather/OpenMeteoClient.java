@@ -15,15 +15,28 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Component
 public class OpenMeteoClient {
     private static final String DAILY_FIELDS = "weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max";
+    private static final int MAX_CACHED_LOCATIONS = 128;
+    private static final long LOCATION_CACHE_TTL = TimeUnit.MINUTES.toNanos(30);
     private final RestTemplate http;
     private final String geocodingBase;
     private final String forecastBase;
     private final String apiKey;
+    private final Map<Long, CachedLocation> locationCache = Collections.synchronizedMap(
+            new LinkedHashMap<Long, CachedLocation>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Long, CachedLocation> eldest) {
+                    return size() > MAX_CACHED_LOCATIONS;
+                }
+            });
 
     public OpenMeteoClient(@Value("${buyunju.weather.geocoding-base:https://geocoding-api.open-meteo.com}") String geocodingBase,
                            @Value("${buyunju.weather.forecast-base:https://api.open-meteo.com}") String forecastBase,
@@ -43,16 +56,26 @@ public class OpenMeteoClient {
         List<Location> results = new ArrayList<>();
         for (JsonNode item : get(uri, false).path("results")) {
             Location location = Location.from(item);
-            if (location != null) results.add(location);
+            if (location != null) {
+                results.add(location);
+                remember(location);
+            }
         }
         return results;
     }
 
     Location location(long id) {
+        CachedLocation known = locationCache.get(id);
+        if (known != null && System.nanoTime() - known.cachedAt < LOCATION_CACHE_TTL) return known.location;
         URI uri = at(geocodingBase, "/v1/get").queryParam("id", id).queryParam("language", "zh").build().encode().toUri();
         Location location = Location.from(get(uri, true));
         if (location == null || location.id != id) throw WeatherFortuneException.unavailable();
+        remember(location);
         return location;
+    }
+
+    private void remember(Location location) {
+        locationCache.put(location.id, new CachedLocation(location));
     }
 
     Forecast forecast(Location location, LocalDate date) {
@@ -94,6 +117,15 @@ public class OpenMeteoClient {
     private static Double number(JsonNode daily, String field) {
         JsonNode value = daily.path(field).path(0);
         return value.isNumber() && Double.isFinite(value.doubleValue()) ? value.doubleValue() : null;
+    }
+
+    private static final class CachedLocation {
+        private final Location location;
+        private final long cachedAt = System.nanoTime();
+
+        private CachedLocation(Location location) {
+            this.location = location;
+        }
     }
 
     static final class Location {

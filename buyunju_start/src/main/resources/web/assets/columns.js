@@ -1,6 +1,6 @@
 import { signs } from './daily.js';
 
-export function setupColumns({ byId, api, message, errorText, today }) {
+export function setupColumns({ byId, api, message, errorText, today, onSign }) {
     const form = byId('columns-form');
     const sign = byId('columns-sign');
     const date = byId('columns-date');
@@ -34,6 +34,7 @@ export function setupColumns({ byId, api, message, errorText, today }) {
         try {
             const data = await api('fortunes/columns?' + query, { signal: pending.signal });
             if (pending.signal.aborted) return;
+            onSign(data.zodiacSign);
             heading.textContent = `${data.zodiacName} · ${data.date}`;
             list.replaceChildren(...data.columns.map(renderColumn));
             message('columns-status');

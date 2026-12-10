@@ -7,6 +7,7 @@ import com.sugeladi.buyunju.request.ZodiacLookupRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -60,6 +61,12 @@ public class DailyFortuneController {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalidRequest(DailyFortuneService.InvalidRequestException exception) {
         return error("INVALID_FORTUNE_REQUEST", exception.getMessage());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> missingParameter(MissingServletRequestParameterException exception) {
+        return error("INVALID_FORTUNE_REQUEST", exception.getParameterName() + " 为必填项。");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

@@ -8,6 +8,7 @@
     <title>卜运居 · 今日运势</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./assets/styles.css">
+    <link rel="stylesheet" href="./assets/music.css">
     <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
@@ -26,7 +27,8 @@
     </div>
 </header>
 
-<main class="shell">
+<div class="shell site-layout">
+<main>
     <div id="fortune" class="view">
         <section class="hero" aria-labelledby="hero-title">
             <img class="hero-image" src="./assets/celestial-landscape.webp" width="1536" height="1024" alt="" fetchpriority="high">
@@ -331,6 +333,42 @@
     </section>
     <noscript><p class="message" data-kind="error">请启用 JavaScript 后再测算或登录。</p></noscript>
 </main>
+<aside class="music-player" id="music-player" aria-label="星座音乐" data-theme="fire">
+    <header class="music-header">
+        <h2>星座音乐</h2>
+        <button type="button" id="music-expand" class="music-expand" aria-controls="music-details"
+                aria-expanded="false" aria-label="展开播放器">⌃</button>
+    </header>
+    <div class="music-art" aria-hidden="true">
+        <span class="music-ring"></span>
+        <span class="music-ring music-ring-tilted"></span>
+        <span class="music-stars"></span>
+        <span class="music-disc"><span id="music-glyph">♈</span></span>
+    </div>
+    <div class="music-track" aria-live="polite">
+        <h3 id="music-title"></h3>
+        <p id="music-caption"></p>
+    </div>
+    <div class="music-controls">
+        <button type="button" id="music-prev" class="music-skip" aria-label="上一首"><span aria-hidden="true">Ⅰ◂</span></button>
+        <button type="button" id="music-play" class="music-play" aria-label="播放"><span aria-hidden="true">▶</span></button>
+        <button type="button" id="music-next" class="music-skip" aria-label="下一首"><span aria-hidden="true">▸Ⅰ</span></button>
+    </div>
+    <div id="music-details" class="music-details">
+        <div class="music-progress">
+            <input id="music-position" type="range" min="0" max="1" value="0" step="0.1" aria-label="播放进度" disabled>
+            <span id="music-time" aria-hidden="true">0:00 / 0:00</span>
+        </div>
+        <div class="music-settings">
+            <label for="music-sign">匹配星座</label>
+            <select id="music-sign"></select>
+            <button type="button" id="music-follow" aria-pressed="true">跟随页面星座</button>
+        </div>
+    </div>
+    <p id="music-status" class="music-status" role="status" hidden></p>
+    <audio id="music-audio" preload="none" loop></audio>
+</aside>
+</div>
 
 <footer class="site-footer">
     <div class="shell footer-inner"><span class="footer-brand"><span aria-hidden="true">✦</span> 卜运居</span><span>运势内容供娱乐与自我反思参考。</span></div>

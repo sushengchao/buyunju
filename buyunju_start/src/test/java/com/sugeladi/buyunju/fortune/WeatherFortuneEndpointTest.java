@@ -33,6 +33,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Date;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -50,6 +51,7 @@ import static org.junit.Assert.assertTrue;
         "buyunju.auth.jwt-secret=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
 })
 public class WeatherFortuneEndpointTest {
+    private static final AtomicInteger LOCATION_LOOKUPS = new AtomicInteger();
     private static final String WEATHER = "/api/v1/fortunes/weather";
     private static final String HISTORY = "/api/v1/me/fortune-history";
     private static final byte[] KEY = Base64.getDecoder().decode("AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=");
@@ -78,11 +80,13 @@ public class WeatherFortuneEndpointTest {
 
     @Test
     public void guestCanSearchAndGetWeatherDrivenAdvice() {
+        int lookupsBeforeSearch = LOCATION_LOOKUPS.get();
         ResponseEntity<JsonNode> cities = http.getForEntity("/api/v1/weather/locations?q={city}", JsonNode.class, "上海");
         assertEquals(HttpStatus.OK, cities.getStatusCode());
         assertEquals(1796236, cities.getBody().path("locations").get(0).path("id").asInt());
 
         JsonNode result = successfulReading("{\"locationId\":1796236,\"birthDate\":\"1996-04-08\",\"activity\":\"OUTDOORS\"}", null);
+        assertEquals(lookupsBeforeSearch, LOCATION_LOOKUPS.get());
         assertEquals(LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(), result.path("reading").path("date").asText());
         assertEquals("ARIES", result.path("reading").path("zodiacSign").asText());
         assertEquals(95, result.path("weather").path("precipitationProbability").asInt());
@@ -154,6 +158,7 @@ public class WeatherFortuneEndpointTest {
                 upstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
                 upstream.createContext("/v1/search", request -> send(request, 200, "{\"results\":[" + LOCATION + "]}"));
                 upstream.createContext("/v1/get", request -> {
+                    LOCATION_LOOKUPS.incrementAndGet();
                     String query = request.getRequestURI().getRawQuery();
                     send(request, 200, query.contains("id=999") ? LOCATION.replace("31.22", "32.22").replace("1796236", "999") : LOCATION);
                 });

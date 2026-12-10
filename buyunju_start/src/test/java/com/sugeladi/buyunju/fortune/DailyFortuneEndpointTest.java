@@ -108,7 +108,8 @@ public class DailyFortuneEndpointTest {
     @Test
     public void validatesColumnSignAndDate() {
         String route = "/api/v1/fortunes/columns?";
-        for (String query : new String[]{"sign=nope&date=2026-12-10", "sign=aries&date=2026-02-29"}) {
+        for (String query : new String[]{"sign=nope&date=2026-12-10", "sign=aries&date=2026-02-29",
+                "sign=aries", "date=2026-12-10"}) {
             ResponseEntity<JsonNode> response = http.getForEntity(route + query, JsonNode.class);
             assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
             assertEquals("INVALID_FORTUNE_REQUEST", response.getBody().path("code").asText());

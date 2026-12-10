@@ -21,7 +21,7 @@ function matchCard(match, title) {
     return card;
 }
 
-export function setupCompatibility({ byId, api, message, errorText }) {
+export function setupCompatibility({ byId, api, message, errorText, onSign }) {
     const mine = byId('compatibility-own');
     const other = byId('compatibility-other');
     const submit = byId('compatibility-submit');
@@ -86,6 +86,7 @@ export function setupCompatibility({ byId, api, message, errorText }) {
             byId('compatibility-note').hidden = false;
             message('compatibility-status');
             if (location.hash === '#compatibility') {
+                onSign(result.zodiacSign);
                 byId(result.comparison ? 'compatibility-comparison-title' : 'compatibility-result-title').focus();
             }
         } catch (error) {
