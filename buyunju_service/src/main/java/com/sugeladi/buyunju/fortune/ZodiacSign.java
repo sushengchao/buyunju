@@ -2,7 +2,7 @@ package com.sugeladi.buyunju.fortune;
 
 import java.time.LocalDate;
 
-enum ZodiacSign {
+public enum ZodiacSign {
     AQUARIUS(20, "水瓶座"),
     PISCES(19, "双鱼座"),
     ARIES(21, "白羊座"),
@@ -27,11 +27,11 @@ enum ZodiacSign {
         this.displayName = displayName;
     }
 
-    String getDisplayName() {
+    public String getDisplayName() {
         return displayName;
     }
 
-    static ZodiacSign fromBirthDate(LocalDate birthDate) {
+    public static ZodiacSign fromBirthDate(LocalDate birthDate) {
         int monthIndex = birthDate.getMonthValue() - 1;
         ZodiacSign current = SIGNS_BY_START_MONTH[monthIndex];
         if (birthDate.getDayOfMonth() >= current.startDay) {

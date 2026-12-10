@@ -1,11 +1,15 @@
 package com.sugeladi.buyunju.fortune;
 
 import com.sugeladi.buyunju.dto.DailyFortuneDTO;
+import com.sugeladi.buyunju.dto.FortuneColumnsDTO;
 import com.sugeladi.buyunju.request.DailyFortuneRequest;
+import com.sugeladi.buyunju.request.ZodiacLookupRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -17,6 +21,8 @@ import java.util.Map;
 @RestController
 public class DailyFortuneController {
     public static final String PATH = "/api/v1/fortunes/daily";
+    public static final String COLUMNS_PATH = "/api/v1/fortunes/columns";
+    public static final String ZODIAC_PATH = "/api/v1/zodiac/lookup";
 
     private final DailyFortuneService service;
 
@@ -27,6 +33,27 @@ public class DailyFortuneController {
     @PostMapping(path = PATH, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public DailyFortuneDTO daily(@RequestBody DailyFortuneRequest request) {
         return service.generate(request);
+    }
+
+    @PostMapping(path = ZODIAC_PATH, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, String> lookupZodiac(@RequestBody ZodiacLookupRequest request) {
+        ZodiacSign sign = service.lookupZodiac(request.getBirthDate());
+        Map<String, String> result = new LinkedHashMap<>();
+        result.put("zodiacSign", sign.name());
+        result.put("zodiacName", sign.getDisplayName());
+        return result;
+    }
+
+    @GetMapping(path = PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public DailyFortuneDTO bySign(@RequestParam("sign") String sign, @RequestParam("date") String date,
+                                  @RequestParam(value = "timezone", required = false) String timezone) {
+        return service.forSign(sign, date, timezone);
+    }
+
+    @GetMapping(path = COLUMNS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public FortuneColumnsDTO columns(@RequestParam("sign") String sign, @RequestParam("date") String date,
+                                     @RequestParam(value = "timezone", required = false) String timezone) {
+        return service.columnsForSign(sign, date, timezone);
     }
 
     @ExceptionHandler(DailyFortuneService.InvalidRequestException.class)

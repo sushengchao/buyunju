@@ -1,5 +1,6 @@
 package com.sugeladi.buyunju.common;
 
+import com.sugeladi.buyunju.auth.ApiTokenFilter;
 import com.sugeladi.buyunju.util.JwtUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,12 @@ public class TokenInterceptor implements HandlerInterceptor {
     private static final Logger log = LoggerFactory.getLogger(
             TokenInterceptor.class);
 
+    private final JwtUtils tokens;
+
+    public TokenInterceptor(JwtUtils tokens) {
+        this.tokens = tokens;
+    }
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler){
         if (request.getMethod().equals("OPTIONS")) {
@@ -22,12 +29,9 @@ public class TokenInterceptor implements HandlerInterceptor {
             return true;
         }
         response.setCharacterEncoding("utf-8");
-        String token = request.getHeader("Authorization");
-        if (token != null) {
-            boolean result = JwtUtils.verify(token);
-            if (result) {
-                return true;
-            }
+        if (request.getAttribute(ApiTokenFilter.USERNAME_ATTRIBUTE) != null
+                || tokens.parse(request.getHeader("Authorization")) != null) {
+            return true;
         }
         log.error("认证失败");
         response.setStatus(HttpServletResponse.SC_NON_AUTHORITATIVE_INFORMATION);

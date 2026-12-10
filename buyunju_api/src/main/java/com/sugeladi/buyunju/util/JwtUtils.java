@@ -1,82 +1,79 @@
 package com.sugeladi.buyunju.util;
 
-
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
-import javax.crypto.SecretKey;
+import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.Base64;
 import java.util.Date;
 
+@Component
 public class JwtUtils {
+    public static final int EXPIRES_IN_SECONDS = 3600;
 
-    public static SecretKey getBase64Key() {
-        String stringKey = "MyJwtSecret";
-        byte[] encodeKey = Base64.getDecoder().decode(stringKey);
-        SecretKey key = new SecretKeySpec(encodeKey, 0, encodeKey.length, "AES");
-        return key;
-    }
+    private final SecretKeySpec signingKey;
 
-    /**
-     * 签发token
-     *
-     * @param userName 用户名
-     * @return token
-     */
-    public static String create(String userName) {
-        Date now = new Date(System.currentTimeMillis());
-        String token = Jwts.builder()
-                .setIssuedAt(now)
-                .setSubject(userName)
-                .setExpiration(new Date(System.currentTimeMillis() + 60 * 60 * 1000))
-                .signWith(SignatureAlgorithm.HS256, getBase64Key())
-                .compact();
-
-        return token;
-    }
-
-    /**
-     * 解析token
-     *
-     * @param token token
-     * @return 用户名
-     */
-    public static String parse(String token) {
-        String username = null;
-        try {
-            username = Jwts.parser()
-                    .setSigningKey(getBase64Key())
-                    .parseClaimsJws(token.replace("Bearer ", ""))
-                    .getBody()
-                    .getSubject();
-        } catch (Exception e) {
-            e.printStackTrace();
+    public JwtUtils(@Value("${buyunju.auth.jwt-secret:}") String secret) {
+        if (secret.isEmpty()) {
+            signingKey = null;
+            return;
         }
-        return username;
+        byte[] key;
+        try {
+            key = Base64.getDecoder().decode(secret);
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException("buyunju.auth.jwt-secret 必须为有效的 Base64。", exception);
+        }
+        if (key.length < 32) {
+            throw new IllegalArgumentException("buyunju.auth.jwt-secret 解码后至少需要 32 字节。");
+        }
+        signingKey = new SecretKeySpec(key, "HmacSHA256");
     }
 
-    /**
-     * 检验token是否过期
-     * @param token
-     * @return
-     */
-    public static boolean verify(String token) {
-        Date expiraDate = null;
-        Date currentDate = new Date();
+    public boolean isConfigured() {
+        return signingKey != null;
+    }
+
+    public String create(String username) {
+        long now = System.currentTimeMillis();
+        return Jwts.builder().setSubject(username).setIssuedAt(new Date(now))
+                .setExpiration(new Date(now + EXPIRES_IN_SECONDS * 1000L))
+                .signWith(SignatureAlgorithm.HS256, signingKey).compact();
+    }
+
+    public String parse(String authorization) {
+        if (authorization == null || signingKey == null) {
+            return null;
+        }
+        String token = authorization.regionMatches(true, 0, "Bearer ", 0, 7)
+                ? authorization.substring(7) : authorization;
         try {
-            expiraDate = Jwts.parser()
-                    .setSigningKey(getBase64Key())
-                    .parseClaimsJws(token.replace("Bearer ", ""))
-                    .getBody()
-                    .getExpiration();
-            if (currentDate.before(expiraDate)) {
-                return true;
-            } else {
-                return false;
+            Jws<Claims> parsed = Jwts.parser().setSigningKey(signingKey).parseClaimsJws(token);
+            if (SignatureAlgorithm.HS256.getValue().equals(parsed.getHeader().getAlgorithm())
+                    && parsed.getBody().getExpiration() != null) {
+                return parsed.getBody().getSubject();
             }
-        } catch (Exception e) {
-            return false;
+        } catch (JwtException | IllegalArgumentException exception) {
+            return null;
+        }
+        return null;
+    }
+
+    public byte[] captchaDigest(String id, String answer) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(signingKey);
+            return mac.doFinal(("captcha:" + id + ":" + answer).getBytes(StandardCharsets.UTF_8));
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("无法计算验证码摘要。", exception);
         }
     }
 }

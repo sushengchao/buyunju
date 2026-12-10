@@ -1,6 +1,7 @@
 package com.sugeladi.buyunju.fortune;
 
 import com.sugeladi.buyunju.dto.DailyFortuneDTO;
+import com.sugeladi.buyunju.dto.FortuneColumnsDTO;
 import com.sugeladi.buyunju.request.DailyFortuneRequest;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +10,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 @Service
@@ -29,19 +31,47 @@ public class DailyFortuneService {
     public DailyFortuneDTO generate(DailyFortuneRequest request) {
         ZoneId timezone = parseTimezone(request.getTimezone());
         LocalDate today = LocalDate.now(clock.withZone(timezone));
-        if (request.getBirthDate() == null) {
-            throw new InvalidRequestException("birthDate 为必填项。");
-        }
-        LocalDate birthDate = parseDate(request.getBirthDate(), "birthDate");
-        if (birthDate.isAfter(today)) {
-            throw new InvalidRequestException("birthDate 不能晚于所选时区的当天。");
-        }
+        LocalDate birthDate = validateBirthDate(request.getBirthDate(), today);
         LocalDate targetDate = request.getTargetDate() == null
                 ? today : parseDate(request.getTargetDate(), "targetDate");
         if (targetDate.isBefore(birthDate)) {
             throw new InvalidRequestException("targetDate 不能早于 birthDate。");
         }
         return DailyFortuneContent.forDate(targetDate, timezone, ZodiacSign.fromBirthDate(birthDate));
+    }
+
+    public ZodiacSign lookupZodiac(String birthDate) {
+        LocalDate today = LocalDate.now(clock.withZone(DEFAULT_TIMEZONE));
+        return ZodiacSign.fromBirthDate(validateBirthDate(birthDate, today));
+    }
+
+    private static LocalDate validateBirthDate(String value, LocalDate today) {
+        if (value == null) {
+            throw new InvalidRequestException("birthDate 为必填项。");
+        }
+        LocalDate birthDate = parseDate(value, "birthDate");
+        if (birthDate.isAfter(today)) {
+            throw new InvalidRequestException("birthDate 不能晚于所选时区的当天。");
+        }
+        return birthDate;
+    }
+
+    public DailyFortuneDTO forSign(String sign, String date, String timezone) {
+        ZodiacSign zodiac = parseSign(sign);
+        return DailyFortuneContent.forDate(parseDate(date, "date"), parseTimezone(timezone), zodiac);
+    }
+
+    public FortuneColumnsDTO columnsForSign(String sign, String date, String timezone) {
+        ZodiacSign zodiac = parseSign(sign);
+        return FortuneColumnContent.forDate(parseDate(date, "date"), parseTimezone(timezone), zodiac);
+    }
+
+    private static ZodiacSign parseSign(String sign) {
+        try {
+            return ZodiacSign.valueOf(sign.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidRequestException("sign 必须是有效的星座编码。");
+        }
     }
 
     private static LocalDate parseDate(String value, String field) {
