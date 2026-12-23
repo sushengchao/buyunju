@@ -2,13 +2,17 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f4ee">
     <meta name="description" content="按公历生日查看星座运势，获得日常行动建议。">
-    <title>卜运居 · 今日运势</title>
+    <title>卜运居 · 十二星座</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./assets/styles.css">
     <link rel="stylesheet" href="./assets/music.css">
+    <link rel="stylesheet" href="./assets/zodiac-guide.css">
+    <link rel="stylesheet" href="./assets/mobile.css">
+    <link rel="stylesheet" href="./assets/today.css">
+    <link rel="stylesheet" href="./assets/notebook.css">
     <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
@@ -16,12 +20,10 @@
     <div class="shell masthead">
         <a href="#fortune" class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>卜运居</span></a>
         <nav aria-label="主导航" class="primary-nav">
-            <a href="#fortune" id="fortune-link" aria-current="page">今日运势</a>
-            <a href="#columns" id="columns-link">运势专栏</a>
-            <a href="#compatibility" id="compatibility-link">星座配对</a>
-            <a href="#tools" id="tools-link">免费测算</a>
-            <a href="#profile" id="profile-link">个人资料</a>
-            <a href="#history" id="history-link">历史记录</a>
+            <a href="#fortune" id="fortune-link" aria-current="page"><span class="mobile-nav-icon" aria-hidden="true">✦</span>星座</a>
+            <a href="#tools" id="tools-link"><span class="mobile-nav-icon" aria-hidden="true">◇</span>免费测算</a>
+            <a href="#profile" id="profile-link"><span class="mobile-nav-icon" aria-hidden="true">◎</span>个人资料</a>
+            <a href="#history" id="history-link"><span class="mobile-nav-icon" aria-hidden="true">◷</span>历史记录</a>
         </nav>
         <button type="button" class="button button-outline account-button" id="account-button">登录 <span aria-hidden="true">↗</span></button>
     </div>
@@ -29,25 +31,46 @@
 
 <div class="shell site-layout">
 <main>
-    <div id="fortune" class="view">
+    <div id="fortune" class="view" data-view="home">
+        <p id="profile-loading" class="message" role="status" hidden>正在读取你的星座…</p>
         <section class="hero" aria-labelledby="hero-title">
             <img class="hero-image" src="./assets/celestial-landscape.webp" width="1536" height="1024" alt="" fetchpriority="high">
             <div class="hero-content">
                 <p class="hero-date"><span aria-hidden="true">✦</span><time id="hero-date"></time></p>
-                <h1 id="hero-title">今日，宜从容。</h1>
-                <p class="hero-description">读一读今日星象，把总体、工作和人际的解读，<br class="hero-break">化成今天能做的一件小事。</p>
-                <a class="button button-gold" href="#reading">开始测算 <span aria-hidden="true">↓</span></a>
+                <h1 id="hero-title">探索你的星座</h1>
+                <p class="hero-description">从星座性格到今日运势，<br>再看看你和另一个星座如何相处。</p>
+                <a id="home-today" hidden></a>
+                <div class="hero-actions">
+                    <a class="button button-gold" href="#sign-picker">选择星座 <span aria-hidden="true">↓</span></a>
+                    <a class="button" href="#birthday">用生日查星座</a>
+                </div>
             </div>
         </section>
 
+        <section id="home-dashboard" class="home-dashboard" aria-labelledby="home-dashboard-title" hidden>
+            <div class="home-dashboard-heading">
+                <div>
+                    <p class="muted" id="home-greeting"></p>
+                    <h2 id="home-dashboard-title">我的今日</h2>
+                </div>
+                <a id="home-dashboard-link" class="button button-outline">查看完整解读 →</a>
+            </div>
+            <p id="home-dashboard-summary" class="home-dashboard-summary"></p>
+            <p id="home-dashboard-advice" class="home-dashboard-advice"></p>
+            <p id="home-dashboard-weather" class="home-dashboard-weather" role="status"></p>
+            <div id="home-dashboard-highlights"></div>
+        </section>
+
         <section id="sign-picker" class="reading" aria-labelledby="sign-title">
-            <div class="section-heading"><h2 id="sign-title">十二星座</h2><a class="text-button" href="#birthday">用生日查星座 →</a></div>
+            <div class="section-heading"><h2 id="sign-title">十二星座</h2><a id="recent-sign" class="text-button" hidden></a></div>
+            <p class="zodiac-picker-hint">点击星座，查看星座介绍、运势和配对。</p>
+            <p id="profile-birth-prompt" class="message" hidden><span></span> <a href="#profile">前往个人资料 →</a></p>
             <nav id="sign-grid" class="sign-grid" aria-label="选择星座"></nav>
         </section>
         <section id="birthday" class="reading birthday-view" aria-labelledby="birthday-title" hidden>
             <div class="section-heading">
                 <h2 id="birthday-title">公历生日查星座</h2>
-                <a href="#fortune" class="text-button">返回十二星座</a>
+                <a href="#sign-picker" class="text-button">返回十二星座</a>
             </div>
             <form id="birthday-form" class="panel stack" method="post">
                 <label for="birthday-input">公历生日
@@ -58,13 +81,67 @@
             </form>
             <section id="birthday-result" class="panel birthday-result" aria-labelledby="birthday-sign" hidden>
                 <div><p class="muted">你的星座</p><h3 id="birthday-sign" tabindex="-1"></h3></div>
-                <a id="birthday-daily" class="button button-outline">查看今日运势</a>
+                <a id="birthday-daily" class="button button-outline">查看星座详情与运势</a>
             </section>
         </section>
-        <section id="reading" class="reading" aria-labelledby="reading-title">
+        <section id="zodiac-guide" class="reading zodiac-guide" aria-labelledby="zodiac-guide-title" hidden>
+            <a href="#sign-picker" class="text-button zodiac-back" id="zodiac-guide-back">← 切换星座</a>
+            <header class="zodiac-hero">
+                <div class="zodiac-scene" id="zodiac-scene" aria-hidden="true">
+                    <div class="zodiac-stars"></div>
+                    <div class="zodiac-orbit"></div>
+                    <div class="zodiac-art" id="zodiac-art"></div>
+                </div>
+                <div class="zodiac-hero-copy">
+                    <p id="zodiac-guide-english" class="zodiac-english"></p>
+                    <h2 id="zodiac-guide-title" tabindex="-1"></h2>
+                    <p id="zodiac-guide-dates" class="zodiac-dates"></p>
+                    <button type="button" class="button button-gold" id="zodiac-guide-play"><span aria-hidden="true">▶</span> 播放星座音乐</button>
+                </div>
+                <div class="zodiac-emblem" aria-hidden="true"><span id="zodiac-guide-glyph"></span></div>
+                <button type="button" class="zodiac-motion" id="zodiac-motion">暂停动效</button>
+            </header>
+            <dl class="zodiac-facts">
+                <div><dt>元素</dt><dd id="zodiac-guide-element"></dd></div>
+                <div><dt>象征</dt><dd id="zodiac-guide-symbol"></dd></div>
+                <div><dt>模式</dt><dd id="zodiac-guide-modality"></dd></div>
+                <div><dt>传统守护星</dt><dd><span id="zodiac-guide-ruler"></span><small id="zodiac-guide-modern-ruler" hidden></small></dd></div>
+            </dl>
+            <nav class="zodiac-shortcuts" aria-label="星座详情">
+                <button type="button" id="today-brief" aria-controls="reading" hidden></button>
+                <button type="button" aria-controls="reading">星座运势 <span aria-hidden="true">↓</span></button>
+                <button type="button" aria-controls="compatibility">星座配对 <span aria-hidden="true">↓</span></button>
+            </nav>
+            <div class="zodiac-notes">
+                <section class="panel zodiac-overview">
+                    <header class="zodiac-overview-heading">
+                        <h3>星座意象</h3>
+                        <span id="zodiac-guide-opposite" class="zodiac-opposite"></span>
+                    </header>
+                    <p id="zodiac-guide-summary"></p>
+                </section>
+                <section class="panel">
+                    <h3>做事方式</h3>
+                    <p id="zodiac-guide-work"></p>
+                </section>
+                <section class="panel">
+                    <h3>相处灵感</h3>
+                    <p id="zodiac-guide-relationships"></p>
+                </section>
+            </div>
+            <details class="zodiac-sources">
+                <summary>资料与日期说明</summary>
+                <p>星座特征主要参考知乎专栏文章。对宫指占星轮盘上相隔 180° 的两座。日期按卜运居的公历生日规则划分。内容供娱乐与自我反思参考。</p>
+                <ul>
+                    <li><a href="https://zhuanlan.zhihu.com/p/74686165" target="_blank" rel="noopener noreferrer">主要来源 · 知乎《星座：12星座的基本特征》</a></li>
+                    <li><a href="https://www.dpm.org.cn/lemmas/240188.html" target="_blank" rel="noopener noreferrer">故宫博物院 · 黄道十二宫</a></li>
+                </ul>
+            </details>
+        </section>
+        <section id="reading" class="reading" aria-labelledby="reading-title" hidden>
             <div class="section-heading">
-                <h2 id="reading-title">今日星座运势</h2>
-                <span class="section-detail"><span aria-hidden="true">◇</span> 日常行动参考</span>
+                <h2 id="reading-title" tabindex="-1">星座运势</h2>
+                <a id="reading-back" class="text-button" href="#tools">返回免费测算</a>
             </div>
             <div class="reading-grid">
                 <form class="panel stack fortune-form" id="fortune-form">
@@ -131,16 +208,48 @@
                         <div><h3 id="result-title" tabindex="-1">运势解读</h3><p id="result-date">完成测算后，在这里查看你的运势。</p></div>
                         <span class="badge" id="result-zodiac" hidden></span>
                     </header>
+                    <div id="period-controls" class="daily-controls period-controls" role="group" aria-label="运势周期" hidden>
+                        <button type="button" class="button button-outline" data-period="day" aria-pressed="true">日运</button>
+                        <button type="button" class="button button-outline" data-period="week" aria-pressed="false">本周</button>
+                        <button type="button" class="button button-outline" data-period="month" aria-pressed="false">本月</button>
+                    </div>
                     <div id="daily-controls" class="daily-controls" hidden>
+                        <button type="button" class="button button-outline" id="daily-yesterday">昨天</button>
                         <button type="button" class="button button-outline" id="daily-today">今天</button>
                         <button type="button" class="button button-outline" id="daily-tomorrow">明天</button>
                         <button type="button" class="button button-outline" id="daily-share">分享链接</button>
-                        <a href="#fortune" class="text-button">切换星座</a>
+                        <a href="#sign-picker" class="text-button">切换星座</a>
                     </div>
+                    <button type="button" class="text-button" id="daily-journal" hidden>☆ 收藏或写日记 →</button>
                     <p id="daily-status" class="message" role="status" hidden></p>
                     <input id="daily-url" aria-label="可复制的分享链接" readonly hidden>
                     <button id="daily-retry" class="text-button" type="button" hidden>重新加载</button>
                     <div id="fortune-weather" class="weather-snapshot" hidden></div>
+                    <section id="today" aria-labelledby="today-title" hidden>
+                        <div class="today-heading">
+                            <div>
+                                <p class="today-date" id="today-greeting"></p>
+                                <h3 id="today-title"></h3>
+                            </div>
+                            <div id="today-score"><strong></strong><span>综合指数</span></div>
+                        </div>
+                        <div class="today-focus" role="group" aria-label="优先阅读">
+                            <button type="button" data-focus="overall">综合</button>
+                            <button type="button" data-focus="work">工作</button>
+                            <button type="button" data-focus="relationships">人际</button>
+                        </div>
+                        <div aria-live="polite">
+                            <p id="today-summary"></p>
+                            <p id="today-action"></p>
+                        </div>
+                        <div class="today-city">
+                            <span id="today-forecast" role="status"></span>
+                            <a class="text-button" href="#weather" id="today-city-link">添加城市</a>
+                            <button class="text-button" type="button" id="today-city-clear" hidden>移除</button>
+                        </div>
+                        <div id="today-highlights"></div>
+                    </section>
+                    <div id="result-highlights" hidden></div>
                     <ul class="result-list">
                         <li><span class="result-icon overall-icon" aria-hidden="true">✧</span><div><h4>综合</h4><p id="overall-summary">今天的整体节奏</p><p class="advice" id="overall-advice" hidden></p></div></li>
                         <li><span class="result-icon work-icon" aria-hidden="true">◇</span><div><h4>工作</h4><p id="work-summary">安排事务的一点建议</p><p class="advice" id="work-advice" hidden></p></div></li>
@@ -149,6 +258,50 @@
                     <p class="result-note" id="result-note" hidden></p>
                     <p class="result-note" id="fortune-history-note" hidden></p>
                 </section>
+            </div>
+        </section>
+        <section class="reading" id="compatibility" aria-labelledby="compatibility-title" hidden>
+            <div class="section-heading">
+                <h2 id="compatibility-title" tabindex="-1">星座配对</h2>
+                <a href="#sign-picker" class="text-button">切换星座</a>
+            </div>
+            <form id="compatibility-form" class="panel">
+                <div class="compatibility-pair">
+                    <strong id="compatibility-own"></strong>
+                    <span aria-hidden="true">×</span>
+                    <select id="compatibility-other" aria-label="对方星座"><option value="">查看推荐配对</option></select>
+                </div>
+                <select id="pair-relation" aria-label="关系类型">
+                    <option value="LOVE">恋爱</option><option value="MARRIAGE">婚姻</option>
+                    <option value="FRIEND">朋友</option><option value="WORK">同事</option>
+                    <option value="FAMILY">家庭</option><option value="CRUSH">暧昧</option>
+                </select>
+                <button type="submit" id="compatibility-submit" class="button button-primary">查看配对</button>
+            </form>
+            <div class="book-row" id="pair-tools">
+                <select id="contacts" aria-label="常用对象"><option value="">常用对象</option></select>
+                <input id="contact-name" aria-label="称呼" placeholder="称呼（同名更新）" maxlength="32">
+                <button class="text-button" id="save-contact">保存对象</button>
+                <button class="text-button" id="remove-contact" disabled>删除对象</button>
+            </div>
+            <p id="contact-status" class="message" role="status" hidden></p>
+            <p id="compatibility-status" class="message" role="status" hidden></p>
+            <div class="compatibility-results" aria-live="polite">
+                <section id="compatibility-comparison" aria-labelledby="compatibility-comparison-title" hidden>
+                    <h2 id="compatibility-comparison-title" tabindex="-1">指定配对</h2>
+                    <div id="compatibility-comparison-result"></div>
+                    <div class="book-row">
+                        <button class="button button-primary" id="pair-share">分享配对</button>
+                        <button class="button button-outline" id="pair-poster">保存海报</button>
+                        <small>仅分享星座和关系，不含称呼与个人资料。</small>
+                        <input id="pair-url" readonly hidden aria-label="配对链接">
+                    </div>
+                </section>
+                <section id="compatibility-recommendations" aria-labelledby="compatibility-result-title" hidden>
+                    <h2 id="compatibility-result-title" tabindex="-1">推荐配对</h2>
+                    <ul id="compatibility-list"></ul>
+                </section>
+                <p class="result-note" id="compatibility-note" hidden></p>
             </div>
         </section>
     </div>
@@ -190,8 +343,43 @@
     </section>
     <section class="view profile-view" id="history" aria-labelledby="history-title" hidden>
         <div class="profile-header">
-            <div><h1 id="history-title">历史记录</h1><p class="muted">查看保存时的天气与运势建议。</p></div>
+            <div><h1 id="history-title">历史记录</h1><p class="muted">按日期查看运势、心情和天气记录。</p></div>
         </div>
+        <section id="notebook" class="panel">
+            <div class="book-row"><h2>运势日历</h2><select id="calendar-sign" aria-label="日历星座"></select>
+                <button class="text-button" id="prev-month" aria-label="上个月">‹</button>
+                <strong id="calendar-month"></strong>
+                <button class="text-button" id="next-month" aria-label="下个月">›</button>
+                <button class="text-button" id="calendar-now">今天</button>
+            </div>
+            <p id="book-status" role="status" class="message" hidden></p>
+            <div class="book-layout">
+                <div>
+                    <div id="calendar-days"></div>
+                    <small>数字下方为综合指数　★ 收藏　● 日记</small>
+                    <div class="book-row"><h3>趋势</h3>
+                        <select id="trend-span" aria-label="趋势时间"><option value="7">近 7 天</option><option value="month">所选月份</option></select>
+                        <select id="trend-type" aria-label="趋势指标"><option value="overall">综合指数</option><option value="mood">心情</option><option value="career">事业</option><option value="love">爱情</option><option value="finance">财富</option><option value="relationships">人际</option><option value="health">健康</option></select>
+                    </div>
+                    <div id="trend-chart"></div><small id="trend-summary"></small>
+                </div>
+                <div>
+                    <h3 id="book-day"></h3><p id="book-advice"></p><a id="book-link" class="text-button">查看完整运势 →</a>
+                    <form id="journal-form" hidden>
+                        <div class="book-row">
+                            <select id="journal-mood" aria-label="心情"><option value="">记录心情</option><option value="1">1 · 低落</option><option value="2">2 · 疲惫</option><option value="3">3 · 平静</option><option value="4">4 · 愉快</option><option value="5">5 · 开心</option></select>
+                            <select id="journal-help" aria-label="建议反馈"><option value="">建议有用吗？</option><option value="true">有帮助</option><option value="false">不太适用</option></select>
+                        </div>
+                        <textarea id="journal-note" aria-label="心情日记" maxlength="1000" rows="4" placeholder="今天有什么值得记下的事？"></textarea>
+                        <div class="book-row"><label><input id="journal-star" type="checkbox"> 收藏当天运势</label>
+                            <button class="button button-primary">保存</button><button type="button" class="text-button" id="journal-delete">删除</button>
+                        </div>
+                        <h3>我的收藏</h3><div id="favorites"></div>
+                    </form>
+                    <button class="button button-outline" id="journal-login">登录后写日记和收藏</button>
+                </div>
+            </div>
+        </section>
         <section id="history-guest" class="panel guest-panel">
             <span class="result-icon overall-icon" aria-hidden="true">✧</span>
             <h2>登录后查看历史记录</h2>
@@ -202,9 +390,12 @@
         <div class="history-grid" id="history-content" hidden>
             <section class="panel history-list-panel" aria-labelledby="history-list-title">
                 <header class="panel-heading"><h2 id="history-list-title">天气运势</h2></header>
+                <form class="book-row" id="history-filter"><input type="date" name="date" aria-label="天气日期">
+                    <input name="city" placeholder="城市" aria-label="天气城市"><button class="text-button">筛选</button>
+                    <button type="reset" class="text-button">清除</button></form>
                 <p id="history-status" class="message" role="status" hidden></p>
                 <ul id="history-items" class="history-list"></ul>
-                <p class="muted" id="history-empty" hidden>还没有历史记录。<a href="#reading">去测算</a></p>
+                <p class="muted" id="history-empty" hidden>还没有历史记录。<a href="#weather">去测算</a></p>
                 <button type="button" class="button button-outline" id="history-more" hidden>加载更多</button>
                 <button type="button" class="button button-outline" id="history-retry" hidden>重新加载</button>
             </section>
@@ -215,76 +406,17 @@
             </section>
         </div>
     </section>
-    <section class="view profile-view" id="columns" aria-labelledby="columns-title" hidden>
-        <header class="profile-header tools-header">
-            <div>
-                <h1 id="columns-title">运势专栏</h1>
-                <p class="muted">选择星座和日期，阅读爱情、职业、财务与健康运势。</p>
-            </div>
-        </header>
-        <form class="panel column-form" id="columns-form">
-            <div class="column-field">
-                <label for="columns-sign">星座</label>
-                <select id="columns-sign" name="sign" required><option value="">请选择星座</option></select>
-            </div>
-            <div class="column-field">
-                <label for="columns-date">日期</label>
-                <input id="columns-date" name="date" type="date" min="0001-01-01" max="9999-12-31" required>
-            </div>
-            <button type="submit" class="button button-primary">查看运势 <span aria-hidden="true">→</span></button>
-        </form>
-        <p id="columns-status" class="message" role="status" hidden></p>
-        <section id="columns-result" class="column-results" aria-labelledby="columns-result-title" hidden>
-            <h2 id="columns-result-title" tabindex="-1"></h2>
-            <div id="columns-list" class="column-grid"></div>
-            <p class="result-note">运势内容仅供娱乐与自我反思参考。</p>
-        </section>
-    </section>
-    <section class="view profile-view" id="compatibility" aria-labelledby="compatibility-title" hidden>
-        <div class="profile-header">
-            <div><h1 id="compatibility-title">星座配对</h1><p class="muted">找找相处中的共鸣、互补与可以商量的地方。</p></div>
-        </div>
-        <div class="compatibility-grid">
-            <form id="compatibility-form" class="panel stack">
-                <header class="panel-heading"><h2>选择星座</h2></header>
-                <label for="compatibility-own">你的星座
-                    <select id="compatibility-own" required><option value="">请选择</option></select>
-                </label>
-                <div class="compatibility-tools">
-                    <a href="#birthday">不知道星座？按生日查</a>
-                    <button type="button" class="text-button" id="compatibility-use-profile" hidden>使用资料星座</button>
-                </div>
-                <label for="compatibility-other">对方星座（选填）
-                    <select id="compatibility-other"><option value="">查看推荐配对</option></select>
-                </label>
-                <button type="submit" id="compatibility-submit" class="button button-primary button-wide">查看配对 <span aria-hidden="true">→</span></button>
-                <p id="compatibility-status" class="message" role="status" hidden></p>
-            </form>
-            <div class="compatibility-results" aria-live="polite">
-                <section id="compatibility-empty" class="panel guest-panel">
-                    <span class="result-icon overall-icon" aria-hidden="true">✧</span>
-                    <h2>选择你的星座，查看推荐配对</h2>
-                    <p>也可以选定一个星座，看看两种相处方式如何配合。</p>
-                </section>
-                <section id="compatibility-comparison" aria-labelledby="compatibility-comparison-title" hidden>
-                    <h2 id="compatibility-comparison-title" tabindex="-1">指定配对</h2>
-                    <div id="compatibility-comparison-result"></div>
-                </section>
-                <section id="compatibility-recommendations" aria-labelledby="compatibility-result-title" hidden>
-                    <h2 id="compatibility-result-title" tabindex="-1">推荐配对</h2>
-                    <ul id="compatibility-list"></ul>
-                </section>
-                <p class="result-note" id="compatibility-note" hidden></p>
-            </div>
-        </div>
-    </section>
     <section class="view profile-view" id="tools" aria-labelledby="tools-title" hidden>
         <div class="profile-header tools-header">
             <div>
                 <h1 id="tools-title">免费测算</h1>
-                <p class="muted">无需登录，输入内容只用于当前页面的测算。</p>
+                <p class="muted">生日密码和血型分析在浏览器内完成，无需登录。</p>
             </div>
         </div>
+        <a href="#weather" class="panel weather-tool">
+            <span><strong>天气测算</strong><span class="muted">结合城市天气与生日，或按指定日期查看基础运势。</span></span>
+            <span aria-hidden="true">→</span>
+        </a>
         <div class="tools-grid">
             <article class="panel tool-card" aria-labelledby="password-title">
                 <header class="panel-heading">

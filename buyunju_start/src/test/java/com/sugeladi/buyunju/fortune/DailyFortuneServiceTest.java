@@ -7,7 +7,10 @@ import org.junit.Test;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
@@ -67,6 +70,24 @@ public class DailyFortuneServiceTest {
     public void rejectsUnknownAndBlankTimezones() {
         assertInvalidRequest("2000-02-29", null, "Invalid/Zone", "timezone");
         assertInvalidRequest("2000-02-29", null, "", "timezone");
+    }
+
+    @Test
+    public void dailySectionsStayFreshAcrossAMonthAndAcrossSigns() {
+        Set<String> today = new HashSet<>();
+        for (ZodiacSign sign : ZodiacSign.values()) {
+            Set<String> texts = new HashSet<>();
+            for (int day = 0; day < 31; day++) {
+                String date = LocalDate.of(2026, 12, 21).plusDays(day).toString();
+                DailyFortuneDTO result = service.forSign(sign.name(), date, "UTC");
+                if (day == 0) assertTrue(today.add(result.getOverall().getSummary()));
+                for (DailyFortuneDTO.Section section : new DailyFortuneDTO.Section[]{
+                        result.getOverall(), result.getWork(), result.getRelationships()}) {
+                    assertTrue(sign + " " + date, texts.add(section.getSummary()));
+                    assertTrue(sign + " " + date, texts.add(section.getAdvice()));
+                }
+            }
+        }
     }
 
     @Test

@@ -18,9 +18,10 @@ public class ZodiacCompatibilityController {
 
     @GetMapping(path = PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ZodiacCompatibility compatibility(@RequestParam(value = "sign", required = false) String sign,
-                                             @RequestParam(value = "with", required = false) String other) {
+                                             @RequestParam(value = "with", required = false) String other,
+                                             @RequestParam(value = "relation", defaultValue = "LOVE") Relationship relation) {
         return new ZodiacCompatibility(parseSign(sign, "请选择有效的本人星座。"),
-                other == null ? null : parseSign(other, "请选择有效的对方星座。"));
+                other == null ? null : parseSign(other, "请选择有效的对方星座。"), relation);
     }
 
     private static ZodiacSign parseSign(String input, String error) {
@@ -32,6 +33,12 @@ public class ZodiacCompatibilityController {
             }
         }
         throw new InvalidSignException(error);
+    }
+
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> invalidRelation() {
+        return java.util.Collections.singletonMap("message", "请选择有效的关系。");
     }
 
     @ExceptionHandler(InvalidSignException.class)

@@ -2,6 +2,7 @@ package com.sugeladi.buyunju.fortune;
 
 import com.sugeladi.buyunju.dto.DailyFortuneDTO;
 import com.sugeladi.buyunju.dto.FortuneColumnsDTO;
+import com.sugeladi.buyunju.dto.PeriodFortuneDTO;
 import com.sugeladi.buyunju.request.DailyFortuneRequest;
 import org.springframework.stereotype.Service;
 
@@ -64,6 +65,13 @@ public class DailyFortuneService {
     public FortuneColumnsDTO columnsForSign(String sign, String date, String timezone) {
         ZodiacSign zodiac = parseSign(sign);
         return FortuneColumnContent.forDate(parseDate(date, "date"), parseTimezone(timezone), zodiac);
+    }
+
+    public PeriodFortuneDTO periodForSign(String sign, String period, String date, String timezone) {
+        ZodiacSign zodiac = parseSign(sign);
+        ZoneId zone = parseTimezone(timezone);
+        LocalDate selected = date == null ? LocalDate.now(clock.withZone(zone)) : parseDate(date, "date");
+        return PeriodFortuneContent.parse(period).forDate(selected, zone, zodiac);
     }
 
     private static ZodiacSign parseSign(String sign) {

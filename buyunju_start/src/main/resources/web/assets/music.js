@@ -1,21 +1,20 @@
-import { signs } from './daily.js';
+import { signs, zodiacElements, zodiacProfiles } from './zodiac-data.js';
 import { renderMusic } from './music-audio.js';
 
 const tracks = new Map([
-    ['ARIES',       { title: '晨焰', glyph: '♈', theme: 'fire', pitch: 53, tempo: 98, variation: 0 }],
-    ['TAURUS',      { title: '苔径', glyph: '♉', theme: 'earth', pitch: 48, tempo: 72, variation: 0 }],
-    ['GEMINI',      { title: '双向微风', glyph: '♊', theme: 'air', pitch: 55, tempo: 96, variation: 0 }],
-    ['CANCER',      { title: '月湾', glyph: '♋', theme: 'water', pitch: 50, tempo: 67, variation: 0 }],
-    ['LEO',         { title: '金色天幕', glyph: '♌', theme: 'fire', pitch: 57, tempo: 92, variation: 2 }],
-    ['VIRGO',       { title: '雨后书页', glyph: '♍', theme: 'earth', pitch: 52, tempo: 78, variation: 2 }],
-    ['LIBRA',       { title: '晚风回廊', glyph: '♎', theme: 'air', pitch: 51, tempo: 84, variation: 2 }],
-    ['SCORPIO',     { title: '深海回声', glyph: '♏', theme: 'water', pitch: 47, tempo: 74, variation: 2 }],
-    ['SAGITTARIUS', { title: '越过地平线', glyph: '♐', theme: 'fire', pitch: 55, tempo: 102, variation: 4 }],
-    ['CAPRICORN',   { title: '冬山远光', glyph: '♑', theme: 'earth', pitch: 45, tempo: 70, variation: 4 }],
-    ['AQUARIUS',    { title: '蓝色频率', glyph: '♒', theme: 'air', pitch: 58, tempo: 90, variation: 4 }],
-    ['PISCES',      { title: '漂浮的梦', glyph: '♓', theme: 'water', pitch: 53, tempo: 64, variation: 4 }]
+    ['ARIES',       { title: '晨焰', pitch: 53, tempo: 98, variation: 0 }],
+    ['TAURUS',      { title: '苔径', pitch: 48, tempo: 72, variation: 0 }],
+    ['GEMINI',      { title: '双向微风', pitch: 55, tempo: 96, variation: 0 }],
+    ['CANCER',      { title: '月湾', pitch: 50, tempo: 67, variation: 0 }],
+    ['LEO',         { title: '金色天幕', pitch: 57, tempo: 92, variation: 2 }],
+    ['VIRGO',       { title: '雨后书页', pitch: 52, tempo: 78, variation: 2 }],
+    ['LIBRA',       { title: '晚风回廊', pitch: 51, tempo: 84, variation: 2 }],
+    ['SCORPIO',     { title: '深海回声', pitch: 47, tempo: 74, variation: 2 }],
+    ['SAGITTARIUS', { title: '越过地平线', pitch: 55, tempo: 102, variation: 4 }],
+    ['CAPRICORN',   { title: '冬山远光', pitch: 45, tempo: 70, variation: 4 }],
+    ['AQUARIUS',    { title: '蓝色频率', pitch: 58, tempo: 90, variation: 4 }],
+    ['PISCES',      { title: '漂浮的梦', pitch: 53, tempo: 64, variation: 4 }]
 ]);
-const themes = { fire: '火象', earth: '土象', air: '风象', water: '水象' };
 const playlist = [...tracks.keys()];
 
 export function setupMusic({ byId, message }) {
@@ -36,12 +35,12 @@ export function setupMusic({ byId, message }) {
     audio.volume = 0.65;
 
     function updateTrack() {
-        const track = tracks.get(selected);
-        player.dataset.theme = track.theme;
+        const profile = zodiacProfiles.get(selected);
+        player.dataset.theme = profile.theme;
         sign.value = selected;
-        byId('music-title').textContent = track.title;
-        byId('music-glyph').textContent = track.glyph;
-        byId('music-caption').textContent = `${signs.get(selected)} · ${themes[track.theme]}`;
+        byId('music-title').textContent = tracks.get(selected).title;
+        byId('music-glyph').textContent = profile.glyph;
+        byId('music-caption').textContent = `${profile.name} · ${zodiacElements[profile.theme]}`;
     }
 
     function updatePlayback() {
@@ -61,7 +60,8 @@ export function setupMusic({ byId, message }) {
     async function startPlayback() {
         message('music-status');
         if (!source) {
-            source = URL.createObjectURL(renderMusic(tracks.get(selected)));
+            const theme = zodiacProfiles.get(selected).theme;
+            source = URL.createObjectURL(renderMusic({ ...tracks.get(selected), theme }));
             audio.src = source;
         }
         const playingSource = source;
@@ -74,9 +74,11 @@ export function setupMusic({ byId, message }) {
         }
     }
 
-    function selectTrack(code) {
-        if (!tracks.has(code) || code === selected) return;
-        const wasPlaying = !audio.paused;
+    function selectTrack(code, autoplay = !audio.paused) {
+        if (code === selected) {
+            if (autoplay && audio.paused) startPlayback();
+            return;
+        }
         if (source) {
             audio.pause();
             audio.removeAttribute('src');
@@ -89,17 +91,17 @@ export function setupMusic({ byId, message }) {
         updatePlayback();
         updatePosition();
         message('music-status');
-        if (wasPlaying) startPlayback();
+        if (autoplay) startPlayback();
     }
 
-    function followMatch() {
-        if (following) selectTrack(pageSign || profileSign || playlist[0]);
+    function followMatch(autoplay) {
+        if (following) selectTrack(pageSign || profileSign || playlist[0], autoplay);
     }
 
-    function setFollowing(next) {
+    function setFollowing(next, autoplay) {
         following = next;
         follow.setAttribute('aria-pressed', String(next));
-        followMatch();
+        followMatch(autoplay);
     }
 
     function move(offset) {
@@ -119,17 +121,26 @@ export function setupMusic({ byId, message }) {
         selectTrack(sign.value);
     });
     follow.addEventListener('click', () => setFollowing(!following));
-    expand.addEventListener('click', () => {
-        const expanded = player.toggleAttribute('data-expanded');
+    function setExpanded(expanded) {
+        player.toggleAttribute('data-expanded', expanded);
         expand.setAttribute('aria-expanded', String(expanded));
         expand.setAttribute('aria-label', expanded ? '收起播放器' : '展开播放器');
-    });
+    }
+    expand.addEventListener('click', () => setExpanded(!player.hasAttribute('data-expanded')));
     position.addEventListener('input', () => { audio.currentTime = Number(position.value); });
     for (const event of ['play', 'pause', 'emptied']) audio.addEventListener(event, updatePlayback);
     for (const event of ['loadedmetadata', 'timeupdate', 'emptied']) audio.addEventListener(event, updatePosition);
 
     updateTrack();
     return {
+        collapse() {
+            setExpanded(false);
+        },
+        playSign(code) {
+            if (!tracks.has(code)) return;
+            pageSign = code;
+            setFollowing(true, true);
+        },
         matchPage(code) {
             if (!tracks.has(code)) return;
             pageSign = code;

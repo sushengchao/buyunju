@@ -96,6 +96,26 @@ public class WeatherFortuneEndpointTest {
     }
 
     @Test
+    public void previewsPersonalizeOnlyTheOwnersSignWithoutCreatingHistory() {
+        jdbc.update("UPDATE user_profile SET occupation = ?, hobbies = ? WHERE username = 'reader'",
+                "程序员", "[\"摄影\"]");
+        String path = "/api/v1/fortunes/daily?sign=ARIES&date=2026-12-11";
+        JsonNode personal = history(path, HttpMethod.GET, "reader").getBody();
+        assertTrue(personal.path("personal").path("work").asText().contains("代码"));
+        assertTrue(personal.path("personal").path("leisure").asText().contains("摄影"));
+        assertFalse(http.getForObject(path, JsonNode.class).hasNonNull("personal"));
+        assertFalse(history(path.replace("ARIES", "LEO"), HttpMethod.GET, "reader").getBody().hasNonNull("personal"));
+        JsonNode weather = successfulReading("{\"locationId\":1796236,\"preview\":true}", "reader");
+        assertFalse(weather.has("historyId"));
+        assertTrue(weather.at("/reading/personal/leisure").asText().contains("室内"));
+        JsonNode guest = successfulReading("{\"locationId\":1796236,\"sign\":\"aries\",\"preview\":true}", null);
+        assertEquals(weather.at("/reading/highlights"), guest.at("/reading/highlights"));
+        assertTrue(guest.at("/reading/highlights/scores/overall").asInt() > 0);
+        assertFalse(guest.path("reading").hasNonNull("personal"));
+        assertEquals(0, history(HISTORY, HttpMethod.GET, "reader").getBody().path("items").size());
+    }
+
+    @Test
     public void savesSnapshotsFromProfileBirthdayAndIsolatesHistory() {
         JsonNode older = successfulReading("{\"locationId\":1796236}", "reader");
         assertEquals("ARIES", older.path("reading").path("zodiacSign").asText());
@@ -109,6 +129,8 @@ public class WeatherFortuneEndpointTest {
         JsonNode next = history(HISTORY + "?limit=1&before=" + newerId, HttpMethod.GET, "reader").getBody();
         assertEquals(olderId, next.path("items").get(0).path("id").asText());
 
+        assertEquals(0, history(HISTORY + "?city=London", HttpMethod.GET, "reader").getBody().path("items").size());
+        assertEquals(0, history(HISTORY + "?date=2000-01-01", HttpMethod.GET, "reader").getBody().path("items").size());
         String detail = HISTORY + "/" + olderId;
         assertEquals(HttpStatus.NOT_FOUND, history(detail, HttpMethod.GET, "other").getStatusCode());
         assertEquals(HttpStatus.NOT_FOUND, history(detail, HttpMethod.DELETE, "other").getStatusCode());
@@ -129,6 +151,76 @@ public class WeatherFortuneEndpointTest {
         ResponseEntity<JsonNode> result = read(body, username);
         assertEquals(HttpStatus.OK, result.getStatusCode());
         return result.getBody();
+    }
+
+    @Test
+    public void relationshipChangesAdviceAndExplainsScores() {
+        String path = "/api/v1/zodiac/compatibility?sign=ARIES&with=LEO&relation=";
+        JsonNode pair = http.getForObject(path + "WORK", JsonNode.class).path("comparison");
+        assertEquals(4, pair.path("dimensions").size());
+        assertTrue(pair.path("yourAdvice").asText().contains("任务"));
+        assertFalse(pair.path("theirAdvice").asText().equals(http.getForObject(path + "LOVE", JsonNode.class)
+                .path("comparison").path("theirAdvice").asText()));
+        assertEquals(HttpStatus.BAD_REQUEST, http.getForEntity(path + "BAD", JsonNode.class).getStatusCode());
+    }
+
+    @Test
+    public void equalStarMatchesPrioritizeTheRelationshipFocus() {
+        String path = "/api/v1/zodiac/compatibility?sign=ARIES&with=LEO&relation=";
+        JsonNode love = http.getForObject(path + "LOVE", JsonNode.class);
+        JsonNode friends = http.getForObject(path + "FRIEND", JsonNode.class);
+        assertEquals("LEO", love.at("/matches/0/zodiacSign").asText());
+        assertEquals("SAGITTARIUS", friends.at("/matches/0/zodiacSign").asText());
+        assertEquals(5, love.at("/comparison/dimensions/情感支持").asInt());
+        assertEquals(4, love.at("/comparison/dimensions/生活节奏").asInt());
+        assertEquals(love.at("/comparison/stars"), friends.at("/comparison/stars"));
+    }
+
+    @Test
+    public void calendarMatchesDailyIncludingLeapDay() {
+        JsonNode month = http.getForObject("/api/v1/fortunes/calendar?sign=LEO&month=2024-02", JsonNode.class);
+        assertEquals(29, month.size());
+        assertEquals(http.getForObject("/api/v1/fortunes/daily?sign=LEO&date=2024-02-29", JsonNode.class)
+                .at("/highlights/scores"), month.at("/28/scores"));
+    }
+
+    private ResponseEntity<JsonNode> putMine(String url, String data) {
+        HttpHeaders auth = headers("reader");
+        auth.setContentType(MediaType.APPLICATION_JSON);
+        return http.exchange(url, HttpMethod.PUT, new HttpEntity<>(data, auth), JsonNode.class);
+    }
+
+    @Test
+    public void journalAndFavoritesStayPrivate() {
+        String path = "/api/v1/me/journal";
+        String day = path + "/LEO/2024-02-29";
+        assertEquals(HttpStatus.UNAUTHORIZED, http.getForEntity(path, JsonNode.class).getStatusCode());
+        assertEquals(HttpStatus.OK, putMine(day, "{\"mood\":4,\"note\":\"散步\",\"helpful\":true,\"favorite\":true}").getStatusCode());
+        assertEquals("散步", history(path + "?favorites=true", HttpMethod.GET, "reader").getBody().at("/0/note").asText());
+        assertEquals(0, history(path, HttpMethod.GET, "other").getBody().size());
+        assertEquals(HttpStatus.NOT_FOUND, history(day, HttpMethod.DELETE, "other").getStatusCode());
+        assertEquals(0, history(path + "?month=2024-03", HttpMethod.GET, "reader").getBody().size());
+        assertEquals(4, history(path + "?month=2024-02", HttpMethod.GET, "reader").getBody().at("/0/mood").asInt());
+        assertEquals(HttpStatus.BAD_REQUEST, putMine(path + "/LEO/2024-02-30", "{}").getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, putMine(day, "{\"mood\":6}").getStatusCode());
+        assertEquals(HttpStatus.OK, putMine(day, "{\"note\":\"改写\"}").getStatusCode());
+        assertEquals(0, history(path + "?favorites=true", HttpMethod.GET, "reader").getBody().size());
+        assertEquals(1, history(path, HttpMethod.GET, "reader").getBody().size());
+        assertEquals(HttpStatus.NO_CONTENT, history(day, HttpMethod.DELETE, "reader").getStatusCode());
+        assertEquals(0, history(path, HttpMethod.GET, "reader").getBody().size());
+    }
+
+    @Test
+    public void contactsBelongToAccount() {
+        String path = "/api/v1/me/contacts";
+        assertEquals(HttpStatus.OK, putMine(path, "{\"name\":\"小风\",\"sign\":\"LEO\",\"relation\":\"WORK\"}").getStatusCode());
+        JsonNode first = history(path, HttpMethod.GET, "reader").getBody().path(0);
+        assertEquals("小风", first.path("name").asText());
+        assertEquals(1, putMine(path, "{\"name\":\"小风\",\"sign\":\"LEO\",\"relation\":\"FAMILY\"}").getBody().size());
+        assertEquals("FAMILY", history(path, HttpMethod.GET, "reader").getBody().at("/0/relation").asText());
+        String url = path + "/" + first.path("id").asText();
+        assertEquals(HttpStatus.NOT_FOUND, history(url, HttpMethod.DELETE, "other").getStatusCode());
+        assertEquals(HttpStatus.NO_CONTENT, history(url, HttpMethod.DELETE, "reader").getStatusCode());
     }
 
     private ResponseEntity<JsonNode> read(String body, String username) {

@@ -5,19 +5,21 @@
 
 从 IDE 运行 `com.sugeladi.buyunju.Application` 后，访问 `http://localhost:8080/`。前端由 Spring Boot 同源提供，支持桌面和手机浏览器。游客可直接测算，登录后可编辑个人资料或在测算时使用已保存的生日。验证码登录和资料保存使用下方的 MySQL 与密钥配置。
 
-## 星座日运与分享
+## 星座详情与分享
 
-游客可从首页的十二星座入口查看日运，也可在 `/#birthday` 输入公历生日查星座，再选择是否查看今日运势。详情页提供今天、明天及分享链接，例如 `/#daily?sign=ARIES&date=2026-12-09&timezone=Asia%2FShanghai`。日期按所选时区计算，打开分享链接会读取其中指定的日期。
+V1.1 的「我的今日」提供综合、工作、人际三个阅读选项。游客选过星座后，再次打开首页可阅读摘要。常用城市、活动安排和阅读选项保存在当前浏览器，按游客和账号分别记录。天气测算成功后会记住城市，在今日卡片可移除。分享链接只包含星座、日期、时区及周期。
+
+桌面和手机共用「星座」「免费测算」「个人资料」「历史记录」四个主导航入口。登录成功或打开「星座」时，页面根据个人资料的 `zodiacSign` 直接显示对应星座。未填写生日时，可以先手动选择或前往个人资料补填。详情页的「切换星座」打开 `/#sign-picker`，手动选择和分享链接优先于账号星座，不修改个人资料。
+
+游客可从首页点选十二星座或「上次查看」进入星座详情和日运，也可在 `/#birthday` 输入公历生日查星座。点击星座卡片或生日查询结果里的详情入口会播放该星座的音乐。详情页展示日期区间、元素、象征、模式、传统守护星和原创解读，并提供今天、明天及分享链接，例如 `/#daily?sign=ARIES&date=2026-12-09&timezone=Asia%2FShanghai`。直接打开分享链接时可手动播放音乐。日期按所选时区计算。
 
 生日查询调用 `POST /api/v1/zodiac/lookup`，JSON 如 `{"birthDate":"2000-03-21"}`，返回 `{"zodiacSign":"ARIES","zodiacName":"白羊座"}`。生日格式为 `yyyy-MM-dd`，不得晚于上海时区的当天。接口可匿名访问，生日不进入查询页或日运分享链接。
 
 详情页调用 `GET /api/v1/fortunes/daily?sign=ARIES&date=2026-12-09&timezone=Asia%2FShanghai`。星座编码与日期必填，时区默认上海，结果与按生日查询使用同一套规则。
 
-## 运势专栏
+详情页支持「本周」和「本月」。周运按周一至周日显示，月运按自然月显示。每个星座的周运和月运各有三套独立文案，综合、工作和人际解读按周或月轮换。同一周期内打开分享链接可以看到相同的解读。
 
-从主导航打开「运势专栏」，选择星座和日期即可查看爱情、职业、财务、健康四类解读与行动建议。页面默认选择上海时区的当天，游客也可使用。
-
-`GET /api/v1/fortunes/columns?sign=ARIES&date=2026-12-10` 接收星座编码和公历日期，可选 `timezone`，默认 `Asia/Shanghai`。响应包含星座、日期、时区，以及 `columns` 列表。每项包含 `id`、`title`、`summary` 和 `advice`，相同星座和日期返回相同文案。
+`GET /api/v1/fortunes/period?sign=ARIES&period=week`。周期为 `week` 或 `month`，可用 `date` 指定所属周期，默认取所选时区的当天。响应包含 `startDate`、`endDate` 及综合、工作、人际三个部分。
 
 ## 星座音乐
 
@@ -29,15 +31,34 @@
 
 ## 星座配对
 
-在桌面或手机页面选择「星座配对」。游客可手动选择，登录后可带入个人资料里的星座。输入本人星座会列出五个推荐对象，可额外选择任意星座查看指定配对。每项提供五星制星级、适配原因、相处描述和具体建议。
+在星座详情页点击「星座配对」可跳转至配对区域。页面自动列出当前星座的五个推荐对象。选择对方星座后点击「查看配对」，可阅读相处特点、常见分歧和建议。支持同星座配对，共有 78 份对称解读。切换日期或运势周期会保留配对，切换星座则重新推荐。
 
-`GET /api/v1/zodiac/compatibility?sign=ARIES&with=LEO`。`sign` 必填，`with` 可选，均使用现有星座编码，支持大小写。响应包含本人星座、`matches` 推荐列表、`comparison` 指定配对、`ruleVersion` 和 `note`。每条配对包含 `zodiacSign`、`zodiacName`、`element`、`stars`、`label`、`reason`、`description`、`tip`。非法编码返回 `400 INVALID_ZODIAC_SIGN`。
+`GET /api/v1/zodiac/compatibility?sign=ARIES&with=LEO`。`sign` 必填，`with` 可选，均使用现有星座编码，支持大小写。响应包含本人星座、`matches` 推荐列表、`comparison` 指定配对、`ruleVersion` 和 `note`。每条配对包含 `zodiacSign`、`zodiacName`、`element`、`stars`、`label`、`reason`、`description`、`tip`。指定配对另有 `disagreement`，交换两个星座后解读文本一致。非法编码返回 `400 INVALID_ZODIAC_SIGN`。
 
 四象分类沿用西方占星传统。卜运居的五星制规则将不同星座的同元素组合评为 5 星、火风与土水组合评为 4 星，其余按元素组合给 2 至 3 星。同一星座对比为 4 星。所有配对结果供娱乐和交流参考。[四象分类](https://www.astro.com/astrowiki/en/Elements)
 
+## V1.2 关系与分享
+
+配对接口新增可选参数 `relation`，支持 LOVE（默认恋爱）、MARRIAGE（婚姻）、FRIEND（朋友）、WORK（同事）、FAMILY（家庭）、CRUSH（暧昧）。原星级保留，同星级按关系重点维度排序。返回 `dimensions`、`yourAdvice`、`theirAdvice`，以及顶层的 `focus` 与 `scoring`。分享链接只含两个星座和关系，海报在浏览器生成 PNG。
+
+登录后通过 `GET /api/v1/me/contacts` 列出常用对象，`PUT` 同路径提交 `{"name":"小风","sign":"LEO","relation":"WORK"}`，同账号同名更新。`DELETE /api/v1/me/contacts/{id}` 删除。
+
+## V1.3 运势日历和回顾
+
+已有 MySQL 环境需重新执行 `buyunju_start/src/main/resources/db/fortune-history-schema.sql`，新增 `zodiac_contact` 和 `fortune_journal` 两张表。脚本可重复执行，保留原有天气快照。
+
+- 「历史记录」中可切换星座与月份。公开接口 `GET /api/v1/fortunes/calendar?sign=LEO&month=2024-02&timezone=Asia%2FShanghai` 返回每日日期、关键词及六项指数。近 7 天截至选中日期。指数按星座规则生成，心情均值只统计实际填写的日期。
+- 日运旁点击「收藏或写日记」。登录后可用 `GET /api/v1/me/journal?month=2024-02` 读取当月记录，或加 `favorites=true` 筛选收藏。省略月份时跨月查询。收藏指向星座和公历日期，重看时使用当前解读规则。
+- `PUT /api/v1/me/journal/LEO/2024-02-29` 按账号、星座、日期整条保存，例如 `{"mood":4,"note":"散步","helpful":true,"favorite":true}`。心情可空或取 1 至 5，正文最多 1000 字符，反馈可空。`DELETE` 同路径删除日记及收藏。
+- 天气历史列表支持可选的 `date=2024-02-29` 和 `city=上海`，按当地日期精确匹配、城市名称包含匹配，筛选后再分页。
+
 ## 天气联动与历史记录
 
-首页的「天气联动」按所选城市的当地日期，结合该城市日预报、用户星座和活动安排，生成总体、工作、人际解读与建议。用户仍可在「基础运势」里按生日选择其他日期。登录用户可使用资料里的生日，天气联动的结果会保存到「历史记录」，可分页查看、打开详情和删除。历史记录包含当时的天气和完整分析，查看时直接读取该快照。
+Windows 使用旧版 JDK 8 时，若系统能访问 Open-Meteo 而 Java 因证书链验证失败返回 502，可在本项目的 JVM 启动参数中加入 `-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE`，使用系统信任的根证书。
+
+天气接口可传 `sign` 代替 `birthDate`，两者只能选一项。首页自动加载传 `preview: true`，只读取预报；手动测算仍按登录状态保存历史。预报不可用时页面展示基础日运。历史详情兼容没有指数的旧快照。
+
+从「免费测算」打开「天气测算」（`/#weather`）。其中的「天气联动」按所选城市的当地日期，结合该城市日预报、用户星座和活动安排，生成总体、工作、人际解读与建议。用户仍可在「基础运势」里按生日选择其他日期。登录用户可使用资料里的生日，天气联动的结果会保存到「历史记录」，可分页查看、打开详情和删除。历史记录包含当时的天气和完整分析，查看时直接读取该快照。
 
 | 接口 | 行为 |
 | --- | --- |
@@ -60,6 +81,8 @@
 部署时，先初始化已有账号表，再执行 `buyunju_start/src/main/resources/db/fortune-history-schema.sql`。天气和位置数据分别来自 Open-Meteo 与 GeoNames。服务器须能访问天气供应商的 HTTPS 接口，第三方请求只包含城市查询或预报所需的地点和日期。公共天气端点适用于非商业用途。若使用商业方案，配置 `BUYUNJU_WEATHER_GEOCODING_BASE`、`BUYUNJU_WEATHER_FORECAST_BASE` 和 `BUYUNJU_WEATHER_API_KEY`，取值以供应商分配的端点为准。[天气 API](https://open-meteo.com/en/docs) · [城市搜索 API](https://open-meteo.com/en/docs/geocoding-api) · [Open-Meteo 使用条款](https://open-meteo.com/en/terms)
 
 ## 今日运势
+
+日运规则 `zodiac-daily-v2` 从 `fortune/daily.tsv` 的 32 组文案中按星座和日期分别编排综合、工作、人际内容。每栏连续 32 天不重复。响应的 `highlights` 包含关键词、宜忌、幸运色、数字、星座、方位和物品。五项娱乐指数由星座和公历日期确定，范围为 60 至 96，综合指数取五项均值四舍五入。携带有效登录凭证按星座查询日运或天气时，星座与本人资料一致才会根据职业与爱好生成 `personal` 建议。
 
 `POST /api/v1/fortunes/daily` 接收 `application/json` 请求，支持游客访问。
 

@@ -1,5 +1,7 @@
 package com.sugeladi.buyunju.dto;
 
+import java.util.Map;
+
 public class DailyFortuneDTO {
     private final String date;
     private final String timezone;
@@ -9,9 +11,17 @@ public class DailyFortuneDTO {
     private final Section overall;
     private final Section work;
     private final Section relationships;
+    public final Highlights highlights;
+    public final PersonalAdvice personal;
 
     public DailyFortuneDTO(String date, String timezone, String zodiacSign, String zodiacName,
                            String ruleVersion, Section overall, Section work, Section relationships) {
+        this(date, timezone, zodiacSign, zodiacName, ruleVersion, overall, work, relationships, null, null);
+    }
+
+    public DailyFortuneDTO(String date, String timezone, String zodiacSign, String zodiacName,
+                           String ruleVersion, Section overall, Section work, Section relationships,
+                           Highlights highlights, PersonalAdvice personal) {
         this.date = date;
         this.timezone = timezone;
         this.zodiacSign = zodiacSign;
@@ -20,6 +30,43 @@ public class DailyFortuneDTO {
         this.overall = overall;
         this.work = work;
         this.relationships = relationships;
+        this.highlights = highlights;
+        this.personal = personal;
+    }
+
+    public static class Highlights {
+        public final Map<String, Integer> scores;
+        public final String keyword;
+        public final String favor;
+        public final String avoid;
+        public final String color;
+        public final int number;
+        public final String luckySign;
+        public final String direction;
+        public final String item;
+
+        public Highlights(Map<String, Integer> scores, String keyword, String favor, String avoid,
+                          String color, int number, String luckySign, String direction, String item) {
+            this.scores = scores;
+            this.keyword = keyword;
+            this.favor = favor;
+            this.avoid = avoid;
+            this.color = color;
+            this.number = number;
+            this.luckySign = luckySign;
+            this.direction = direction;
+            this.item = item;
+        }
+    }
+
+    public static class PersonalAdvice {
+        public final String work;
+        public final String leisure;
+
+        public PersonalAdvice(String work, String leisure) {
+            this.work = work;
+            this.leisure = leisure;
+        }
     }
 
     public String getDate() {

@@ -26,6 +26,8 @@ public class InterceptorConfig extends WebMvcConfigurationSupport {
                         AuthController.CAPTCHA_PATH, AuthController.CAPTCHA_PATH + "/")
                 .excludePathPatterns(DailyFortuneController.PATH, DailyFortuneController.PATH + "/")
                 .excludePathPatterns(DailyFortuneController.COLUMNS_PATH, DailyFortuneController.COLUMNS_PATH + "/")
+                .excludePathPatterns(DailyFortuneController.PERIOD_PATH, DailyFortuneController.PERIOD_PATH + "/")
+                .excludePathPatterns(DailyFortuneController.CALENDAR_PATH, DailyFortuneController.CALENDAR_PATH + "/")
                 .excludePathPatterns(DailyFortuneController.ZODIAC_PATH, DailyFortuneController.ZODIAC_PATH + "/")
                 .excludePathPatterns(ZodiacCompatibilityController.PATH, ZodiacCompatibilityController.PATH + "/")
                 .excludePathPatterns(FortuneWeatherController.CITY_PATH, FortuneWeatherController.CITY_PATH + "/",

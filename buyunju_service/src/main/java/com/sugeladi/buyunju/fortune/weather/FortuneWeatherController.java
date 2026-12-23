@@ -3,6 +3,7 @@ package com.sugeladi.buyunju.fortune.weather;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sugeladi.buyunju.dto.DailyFortuneDTO;
+import com.sugeladi.buyunju.dto.UserProfileDTO;
 import com.sugeladi.buyunju.fortune.DailyFortuneService;
 import com.sugeladi.buyunju.fortune.weather.OpenMeteoClient.Forecast;
 import com.sugeladi.buyunju.fortune.weather.OpenMeteoClient.Location;
@@ -71,15 +72,21 @@ public class FortuneWeatherController {
         } catch (IllegalArgumentException exception) {
             throw WeatherFortuneException.invalid("请选择有效的活动安排。");
         }
+        if (input.sign != null && input.birthDate != null) {
+            throw WeatherFortuneException.invalid("星座和公历生日只需提供一项。");
+        }
+        UserProfileDTO profile = username == null ? null : profiles.get(username);
         String birthDate = input.birthDate;
-        if (birthDate == null && username != null) birthDate = profiles.get(username).birthDate;
-        if (birthDate == null) throw WeatherFortuneException.invalid("请输入公历生日，或先在个人资料中保存生日。");
+        if (birthDate == null && profile != null) birthDate = profile.birthDate;
+        if (birthDate == null && input.sign == null) throw WeatherFortuneException.invalid("请选择星座或输入公历生日。");
 
         Location location = weather.location(input.locationId);
         LocalDate today = LocalDate.now(ZoneId.of(location.timezone));
         DailyFortuneDTO base;
         try {
-            base = daily.generate(new DailyFortuneRequest(birthDate, today.toString(), location.timezone));
+            base = input.sign == null
+                    ? daily.generate(new DailyFortuneRequest(birthDate, today.toString(), location.timezone))
+                    : daily.forSign(input.sign, today.toString(), location.timezone);
         } catch (IllegalArgumentException exception) {
             throw WeatherFortuneException.invalid(exception.getMessage());
         }
@@ -87,14 +94,17 @@ public class FortuneWeatherController {
         ObjectNode result = json.createObjectNode().put("activity", activity.name()).put("createdAt", Instant.now().toString());
         result.set("location", json.valueToTree(location));
         result.set("weather", json.valueToTree(forecast));
-        result.set("reading", json.valueToTree(WeatherAdvice.combine(base, forecast, activity)));
-        if (username != null) result.put("historyId", Long.toString(history.save(username, result)));
+        if (profile != null && input.birthDate != null && !input.birthDate.equals(profile.birthDate)) profile = null;
+        result.set("reading", json.valueToTree(WeatherAdvice.combine(base, forecast, activity, profile)));
+        if (username != null && !input.preview) result.put("historyId", Long.toString(history.save(username, result)));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);
     }
 
     public static class Input {
         public Long locationId;
         public String birthDate;
+        public String sign;
+        public boolean preview;
         public String activity;
     }
 }

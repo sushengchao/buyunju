@@ -36,12 +36,22 @@ public class FortuneHistoryStore {
         return keys.getKey().longValue();
     }
 
-    ObjectNode list(String username, Long before, int limit) {
-        List<ObjectNode> rows = before == null
-                ? jdbc.query("SELECT id, snapshot FROM fortune_history WHERE username = ? ORDER BY id DESC LIMIT ?",
-                        (row, index) -> summary(row.getLong("id"), row.getString("snapshot")), username, limit + 1)
-                : jdbc.query("SELECT id, snapshot FROM fortune_history WHERE username = ? AND id < ? ORDER BY id DESC LIMIT ?",
-                        (row, index) -> summary(row.getLong("id"), row.getString("snapshot")), username, before, limit + 1);
+    ObjectNode list(String username, Long before, int limit, String city, String date) {
+        // Existing snapshots have no separate date/city columns. Scan bounded pages until one extra match.
+        List<ObjectNode> rows = new java.util.ArrayList<>();
+        int batch = city.isEmpty() && date.isEmpty() ? limit + 1 : 50;
+        long cursor = before == null ? Long.MAX_VALUE : before;
+        while (rows.size() <= limit) {
+            List<ObjectNode> page = jdbc.query(
+                    "SELECT id, snapshot FROM fortune_history WHERE username = ? AND id < ? ORDER BY id DESC LIMIT ?",
+                    (row, index) -> summary(row.getLong("id"), row.getString("snapshot")), username, cursor, batch);
+            for (ObjectNode item : page) {
+                if (item.path("city").asText().contains(city)
+                        && (date.isEmpty() || date.equals(item.path("date").asText()))) rows.add(item);
+            }
+            if (page.size() < batch) break;
+            cursor = page.get(batch - 1).path("id").asLong();
+        }
         ObjectNode result = json.createObjectNode();
         ArrayNode items = result.putArray("items");
         rows.stream().limit(limit).forEach(items::add);

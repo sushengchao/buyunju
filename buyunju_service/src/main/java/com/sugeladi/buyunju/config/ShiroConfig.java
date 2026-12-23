@@ -46,6 +46,10 @@ public class ShiroConfig {
         filterChainDefinitionMap.put(DailyFortuneController.PATH + "/", "anon");
         filterChainDefinitionMap.put(DailyFortuneController.COLUMNS_PATH, "anon");
         filterChainDefinitionMap.put(DailyFortuneController.COLUMNS_PATH + "/", "anon");
+        filterChainDefinitionMap.put(DailyFortuneController.PERIOD_PATH, "anon");
+        filterChainDefinitionMap.put(DailyFortuneController.CALENDAR_PATH, "anon");
+        filterChainDefinitionMap.put(DailyFortuneController.PERIOD_PATH + "/", "anon");
+        filterChainDefinitionMap.put(DailyFortuneController.CALENDAR_PATH + "/", "anon");
         filterChainDefinitionMap.put(DailyFortuneController.ZODIAC_PATH, "anon");
         filterChainDefinitionMap.put(DailyFortuneController.ZODIAC_PATH + "/", "anon");
         filterChainDefinitionMap.put(ZodiacCompatibilityController.PATH, "anon");
@@ -54,6 +58,8 @@ public class ShiroConfig {
         filterChainDefinitionMap.put(FortuneWeatherController.CITY_PATH + "/", "anon");
         filterChainDefinitionMap.put(FortuneWeatherController.WEATHER_PATH, "anon");
         filterChainDefinitionMap.put(FortuneWeatherController.WEATHER_PATH + "/", "anon");
+        filterChainDefinitionMap.put("/api/v1/me/journal/**", "noSessionCreation,apiToken");
+        filterChainDefinitionMap.put("/api/v1/me/contacts/**", "noSessionCreation,apiToken");
         filterChainDefinitionMap.put(FortuneHistoryController.PATH, "noSessionCreation,apiToken");
         filterChainDefinitionMap.put(FortuneHistoryController.PATH + "/**", "noSessionCreation,apiToken");
         filterChainDefinitionMap.put(UserProfileController.PATH, "noSessionCreation,apiToken");

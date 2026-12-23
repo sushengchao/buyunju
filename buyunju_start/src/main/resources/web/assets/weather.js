@@ -1,3 +1,5 @@
+import { renderHighlights } from './today.js';
+
 function textElement(tag, text, className) {
     const element = document.createElement(tag);
     element.textContent = text;
@@ -113,7 +115,17 @@ export function setupCitySearch({ byId, api, message, errorText, onLocation }) {
     });
     button.addEventListener('click', search);
     select.addEventListener('change', choose);
-    return { getLocation: () => selected };
+    function restore(city) {
+        reset();
+        input.value = city?.name || '';
+        if (!city) return;
+        locations = [city];
+        select.append(new Option(city.name, city.id));
+        byId('city-options').hidden = false;
+        choose();
+    }
+
+    return { getLocation: () => selected, restore };
 }
 
 export function setupHistory({ byId, api, message, errorText, getToken, onUnauthorized }) {
@@ -163,7 +175,8 @@ export function setupHistory({ byId, api, message, errorText, getToken, onUnauth
         const token = getToken();
         if (!token || listRequest) return;
         if (next && !cursor) return;
-        const search = new URLSearchParams({ limit: '12' });
+        const search = new URLSearchParams(filters);
+        search.set('limit', '12');
         if (next) search.set('before', cursor);
         const request = new AbortController();
         listRequest = request;
@@ -240,7 +253,9 @@ export function setupHistory({ byId, api, message, errorText, getToken, onUnauth
                 item.append(icon, copy);
                 sections.append(item);
             }
-            detail.append(weather, sections, textElement('p', reading.note, 'result-note'));
+            const highlights = document.createElement('div');
+            renderHighlights(highlights, reading);
+            detail.append(weather, highlights, sections, textElement('p', reading.note, 'result-note'));
             detail.hidden = false;
             remove.hidden = false;
             byId('history-detail-title').focus();
@@ -278,6 +293,19 @@ export function setupHistory({ byId, api, message, errorText, getToken, onUnauth
     });
 
     more.addEventListener('click', () => load(true));
+    let filters = new URLSearchParams();
+    const filter = byId('history-filter');
+    filter.onsubmit = event => {
+        event.preventDefault();
+        filters = new URLSearchParams(new FormData(filter));
+        reset();
+        load();
+    };
+    filter.onreset = () => {
+        filters = new URLSearchParams();
+        reset();
+        if (location.hash === '#history') load();
+    };
     byId('history-retry').addEventListener('click', () => load());
 
     return {

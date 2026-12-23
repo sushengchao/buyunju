@@ -21,6 +21,8 @@ import java.net.URL;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -34,6 +36,92 @@ public class DailyFortuneEndpointTest {
 
     @Autowired
     private TestRestTemplate http;
+
+    @Test
+    public void periodReadingsHaveSeparateContentAndCalendarBoundaries() {
+        String endpoint = "/api/v1/fortunes/period?";
+        for (ZodiacSign sign : ZodiacSign.values()) {
+            String route = endpoint + "sign=" + sign.name() + "&date=2026-12-10&period=";
+            ResponseEntity<JsonNode> response = http.getForEntity(route + "week", JsonNode.class);
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            JsonNode week = response.getBody();
+            JsonNode month = http.getForObject(route + "month", JsonNode.class);
+            assertEquals(sign.name(), week.path("zodiacSign").asText());
+            assertEquals("2026-12-07", week.path("startDate").asText());
+            assertEquals("2026-12-13", week.path("endDate").asText());
+            assertEquals("2026-12-01", month.path("startDate").asText());
+            assertEquals("2026-12-31", month.path("endDate").asText());
+            for (String section : new String[]{"overall", "work", "relationships"}) {
+                assertFalse(week.path(section).path("summary").asText().isEmpty());
+                assertFalse(month.path(section).path("advice").asText().isEmpty());
+                assertFalse(week.path(section).equals(month.path(section)));
+            }
+        }
+        String aries = endpoint + "sign=ARIES&period=";
+        JsonNode week = http.getForObject(aries + "week&date=2026-12-31&timezone=UTC", JsonNode.class);
+        assertEquals("UTC", week.path("timezone").asText());
+        assertEquals("2026-12-28", week.path("startDate").asText());
+        assertEquals("2027-01-03", week.path("endDate").asText());
+        assertEquals(week, http.getForObject(aries + "week&date=2027-01-01&timezone=UTC", JsonNode.class));
+        assertFalse(week.path("overall").equals(http.getForObject(aries + "week&date=2027-01-04", JsonNode.class).path("overall")));
+        JsonNode february = http.getForObject(aries + "month&date=2028-02-10", JsonNode.class);
+        assertEquals("2028-02-29", february.path("endDate").asText());
+        assertFalse(february.path("overall").equals(http.getForObject(aries + "month&date=2028-03-10", JsonNode.class).path("overall")));
+        assertEquals(HttpStatus.BAD_REQUEST, http.getForEntity(aries + "year", JsonNode.class).getStatusCode());
+    }
+
+    @Test
+    public void consecutivePeriodsRefreshEverySectionForEachSign() {
+        for (ZodiacSign sign : ZodiacSign.values()) {
+            String path = "/api/v1/fortunes/period?sign=" + sign + "&period=";
+            assertDistinctReadings(path + "week&date=", "2026-12-07", "2026-12-14", "2026-12-21");
+            assertDistinctReadings(path + "month&date=", "2026-12-01", "2027-01-01", "2027-02-01");
+        }
+    }
+
+    private void assertDistinctReadings(String path, String... dates) {
+        Set<String> texts = new HashSet<>();
+        for (String date : dates) {
+            JsonNode reading = http.getForObject(path + date, JsonNode.class);
+            for (String section : new String[]{"overall", "work", "relationships"}) {
+                for (String field : new String[]{"summary", "advice"}) {
+                    String text = reading.path(section).path(field).asText();
+                    assertFalse(text.trim().isEmpty());
+                    assertTrue(path + date + " " + section + "." + field, texts.add(text));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void everyUnorderedPairHasItsOwnSymmetricReading() {
+        ZodiacSign[] signs = ZodiacSign.values();
+        Set<String> descriptions = new HashSet<>();
+        Set<String> disagreements = new HashSet<>();
+        Set<String> tips = new HashSet<>();
+        for (int left = 0; left < signs.length; left++) {
+            for (int right = left; right < signs.length; right++) {
+                JsonNode forward = pair(signs[left], signs[right]);
+                JsonNode reverse = pair(signs[right], signs[left]);
+                assertEquals(forward.path("reason"), reverse.path("reason"));
+                for (String field : new String[]{"description", "disagreement", "tip"}) {
+                    assertFalse(forward.path(field).asText().isEmpty());
+                    assertEquals(forward.path(field), reverse.path(field));
+                }
+                descriptions.add(forward.path("description").asText());
+                disagreements.add(forward.path("disagreement").asText());
+                tips.add(forward.path("tip").asText());
+            }
+        }
+        assertEquals(78, descriptions.size());
+        assertEquals(78, disagreements.size());
+        assertEquals(78, tips.size());
+    }
+
+    private JsonNode pair(ZodiacSign first, ZodiacSign second) {
+        String route = "/api/v1/zodiac/compatibility?sign=" + first + "&with=" + second;
+        return http.getForObject(route, JsonNode.class).path("comparison");
+    }
 
     @Test
     public void recommendsFiveOtherSignsWithExplanations() {
@@ -71,9 +159,19 @@ public class DailyFortuneEndpointTest {
         ResponseEntity<String> page = http.getForEntity("/", String.class);
         assertEquals(HttpStatus.OK, page.getStatusCode());
         assertTrue(MediaType.TEXT_HTML.isCompatibleWith(page.getHeaders().getContentType()));
-        assertTrue(page.getBody().contains("今日运势"));
+        String html = page.getBody();
+        assertTrue(html.contains("id=\"sign-grid\""));
+        assertTrue(html.contains("id=\"zodiac-guide\""));
+        assertTrue(html.contains("aria-controls=\"reading\""));
+        assertTrue(html.contains("aria-controls=\"compatibility\""));
+        assertTrue(html.contains("id=\"pair-relation\""));
+        assertTrue(html.contains("id=\"calendar-days\""));
+        assertTrue(html.contains("id=\"journal-form\""));
+        assertFalse(html.contains("运势专栏"));
+        assertFalse(html.contains("href=\"#compatibility\""));
         assertEquals(HttpStatus.OK, http.getForEntity("/assets/styles.css", String.class).getStatusCode());
         assertEquals(HttpStatus.OK, http.getForEntity("/assets/app.js", String.class).getStatusCode());
+        assertEquals(HttpStatus.OK, http.getForEntity("/assets/zodiac-data.js", String.class).getStatusCode());
         assertEquals(HttpStatus.OK, http.getForEntity("/assets/celestial-landscape.webp", byte[].class).getStatusCode());
     }
 
@@ -126,7 +224,16 @@ public class DailyFortuneEndpointTest {
         assertEquals("2026-12-05", body.path("date").asText());
         assertEquals("Asia/Shanghai", body.path("timezone").asText());
         assertEquals("ARIES", body.path("zodiacSign").asText());
-        assertEquals("zodiac-daily-v1", body.path("ruleVersion").asText());
+        assertEquals("zodiac-daily-v2", body.path("ruleVersion").asText());
+        JsonNode highlights = body.path("highlights");
+        for (String key : new String[]{"keyword", "favor", "avoid", "color", "luckySign", "direction", "item"}) {
+            assertFalse(key, highlights.path(key).asText().isEmpty());
+        }
+        assertTrue(highlights.path("number").asInt() > 0);
+        assertEquals(6, highlights.path("scores").size());
+        for (JsonNode score : highlights.path("scores")) {
+            assertTrue(score.isInt() && score.asInt() >= 0 && score.asInt() <= 100);
+        }
         for (String section : new String[]{"overall", "work", "relationships"}) {
             assertFalse(body.path(section).path("summary").asText().isEmpty());
             assertFalse(body.path(section).path("advice").asText().isEmpty());

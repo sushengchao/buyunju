@@ -2,6 +2,8 @@ package com.sugeladi.buyunju.fortune.weather;
 
 import com.sugeladi.buyunju.dto.DailyFortuneDTO;
 import com.sugeladi.buyunju.dto.DailyFortuneDTO.Section;
+import com.sugeladi.buyunju.dto.UserProfileDTO;
+import com.sugeladi.buyunju.fortune.PersonalFortune;
 import com.sugeladi.buyunju.fortune.weather.OpenMeteoClient.Forecast;
 
 final class WeatherAdvice {
@@ -31,13 +33,14 @@ final class WeatherAdvice {
         }
     }
 
-    static DailyFortuneDTO combine(DailyFortuneDTO base, Forecast forecast, Activity activity) {
+    static DailyFortuneDTO combine(DailyFortuneDTO base, Forecast forecast, Activity activity, UserProfileDTO profile) {
         Plan plan = plan(forecast);
         Section overall = new Section(base.getOverall().getSummary() + plan.summary,
                 base.getOverall().getAdvice() + nextStep(plan, activity));
-        return new DailyFortuneDTO(base.getDate(), base.getTimezone(), base.getZodiacSign(), base.getZodiacName(),
+        DailyFortuneDTO reading = new DailyFortuneDTO(base.getDate(), base.getTimezone(), base.getZodiacSign(), base.getZodiacName(),
                 base.getRuleVersion() + "+weather-v1", overall, append(base.getWork(), plan.work),
-                append(base.getRelationships(), plan.relationships));
+                append(base.getRelationships(), plan.relationships), base.highlights, null);
+        return PersonalFortune.apply(reading, profile, activity == Activity.INDOORS || plan != Plan.USUAL);
     }
 
     private static Section append(Section section, String advice) {

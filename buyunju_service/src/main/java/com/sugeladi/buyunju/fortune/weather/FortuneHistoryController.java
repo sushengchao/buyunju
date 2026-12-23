@@ -23,11 +23,13 @@ public class FortuneHistoryController {
     @GetMapping(PATH)
     public ResponseEntity<ObjectNode> list(@RequestAttribute(ApiTokenFilter.USERNAME_ATTRIBUTE) String username,
                                            @RequestParam(value = "before", required = false) Long before,
-                                           @RequestParam(value = "limit", defaultValue = "12") int limit) {
+                                           @RequestParam(value = "limit", defaultValue = "12") int limit,
+                                           @RequestParam(value = "city", defaultValue = "") String city,
+                                           @RequestParam(value = "date", defaultValue = "") String date) {
         if (limit < 1 || limit > 30 || (before != null && before < 1)) {
             throw WeatherFortuneException.invalid("历史记录分页参数无效。");
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(history.list(username, before, limit));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(history.list(username, before, limit, city.trim(), date));
     }
 
     @GetMapping(PATH + "/{id}")
