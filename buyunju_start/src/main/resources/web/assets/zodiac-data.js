@@ -89,3 +89,7 @@ export const zodiacProfiles = new Map([
 
 export const zodiacElements = { fire: '火象', earth: '土象', air: '风象', water: '水象' };
 export const signs = new Map([...zodiacProfiles].map(([code, profile]) => [code, profile.name]));
+
+export function zodiacArtUrl(code) {
+    return new URL(`./zodiac/${code.toLowerCase()}.webp`, import.meta.url).href;
+}

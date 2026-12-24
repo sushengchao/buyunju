@@ -1,0 +1,158 @@
+/* The two astronomy views share the existing navigation and space palette. */
+#fortune:not([data-view=home]) #sky-links { display: none; }
+.sky-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+.sky-links a {
+    display: flex; align-items: center; gap: 18px; padding: 14px 22px; border-radius: 18px;
+    background: url('./stars.svg') center/650px, linear-gradient(104deg, #242957, #141c37 80%);
+    border: 1px solid #49558a; color: var(--ink);
+}
+.sky-links a + a { background: url('./stars.svg') center/590px, linear-gradient(104deg, #182e53, #131d38 80%); }
+.sky-links svg { width: 54px; height: 54px; flex: none; color: #c7b6ff; fill:none; stroke:currentColor; stroke-width:1.3; filter:drop-shadow(0 0 7px #8c75ff); }
+.sky-links a + a svg { color: #c6e4ff; filter:drop-shadow(0 0 8px #81bbff); }
+.sky-links a::after { content:'↗'; color:#b9bdfc; font-size:20px; margin-left:auto; }
+.sky-links a:hover { border-color:#b7adff; box-shadow:0 0 18px #827bff16; }
+.sky-links strong { font-size:18px; }
+.sky-links small { display:block; margin-top:5px; font-size:13px; color:#bdc9ec; }
+#sky { padding-block: 28px 64px; }
+.sky-heading, .sky-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.sky-heading { margin-bottom:24px; align-items:flex-end; }
+.sky-heading h1 { margin-top:8px; font-size:clamp(27px,3vw,36px); letter-spacing:.03em; }
+.sky-heading nav, .sky-pills { display:inline-flex; align-items:center; padding:4px; background:#0c122b; border:1px solid #414d75; border-radius:13px; }
+.sky-heading nav a, .sky-pills button { background:none; color:#c9d0e8; border:none; font-size:14px; border-radius:9px; padding:10px 18px; white-space:nowrap; }
+.sky-heading a[aria-current], .sky-pills [aria-pressed=true] { color:white; background:linear-gradient(120deg,#494298,#365099); box-shadow:inset 0 1px 0 #d6e9ff24; }
+#sky h2 { font-size:21px; margin:0; }
+#sky .muted, .sky-credit, .sky-guide { font-size:13px; line-height:1.8; color:#aebcdb; }
+.sky-credit { margin-top:18px; text-align:center; }
+.sky-credit a { color:#d7d6ff; text-decoration:underline; }
+.sky-guide { margin-top:22px; }
+.sky-guide summary { color:var(--purple); font-size:14px; }
+.sky-guide p { margin-top:9px; }
+.chart-grid, .moon-grid { display:grid; grid-template-columns:minmax(330px, .78fr) minmax(0, 1.25fr); gap:22px; align-items:start; }
+#chart-form { display:flex; flex-direction:column; gap:17px; padding:clamp(18px,2vw,28px); }
+#chart-form label { flex:1; min-width:0; font-size:14px; color:#d4ddf5; }
+#chart-form .sky-row { flex-wrap:wrap; }
+#chart-form input, #chart-form select, .moon-zone-line input { border-radius:10px; border-color:#465785; background-color:#0e1631; }
+#chart-form input:disabled { opacity:.4; }
+#chart-form .chart-check { display:flex; align-items:center; gap:7px; flex:1 0 auto; cursor:pointer; }
+#chart-form input[type=checkbox] { min-height:0; width:16px; height:16px; margin:0; }
+#chart-query { flex:1; }
+#chart-lookup .muted, #chart-matches { margin-top:9px; }
+#chart-calc { min-height:48px; font-size:16px; }
+#chart-map, #moon-detail { text-align:center; background: url('./stars.svg') center/590px, radial-gradient(ellipse at center,#39316780, transparent 75%), linear-gradient(135deg,#192348,#101730); }
+#chart-map { padding:22px 24px; }
+#map-caption { text-align:left; margin-top:5px; }
+#wheel { margin:0 auto; width:min(100%,500px); }
+#wheel svg { display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 0 14px #7e9dff33); }
+#wheel g:is([aria-pressed=true],:hover,:focus-visible) circle { stroke-width:3px; fill:#403e80; filter:drop-shadow(0 0 7px #a89efc); }
+#wheel g:focus { outline:none; }
+#chart-insight { color:#c0cbea; font-size:14px; line-height:1.7; }
+#chart-insight strong { color:#f6e4c1; font-weight:600; }
+#chart-insight p { margin-top:5px; font-size:13px; }
+.possible-signs { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:40px 0; }
+.possible-signs section { display:grid; justify-items:center; gap:10px; }
+.possible-signs span { font:72px 'Segoe UI Symbol',sans-serif; color:#ffe1a3; text-shadow:0 0 22px #ffc27977; }
+.possible-signs section + section span { color:#becfff; text-shadow:0 0 22px #8fbfff88; }
+.possible-signs strong { font-size:20px; }
+#chart-main { margin-top:22px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+#chart-main article { background:linear-gradient(135deg,#1f274d,#111930); border:1px solid #35426d; padding:22px; border-radius:18px; }
+#chart-main img { width:84px; height:84px; float:right; mix-blend-mode:screen; margin:-8px -6px 2px 8px; }
+#chart-main h3 { margin:8px 0 16px; font-size:23px; }
+#chart-main small { color:#beaefc; font-size:14px; }
+#chart-main p { font-size:14px; color:#c9d4ed; line-height:1.8; clear:both; }
+#chart-data, .moon-milestones { margin-top:22px; }
+#chart-list { margin-top:18px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:26px; }
+#chart-list > * { display:grid; grid-template-columns:minmax(98px,auto) 1fr; gap:5px 12px; padding:13px 8px; border:0; border-top:1px solid #364161; text-align:left; background:none; color:#eaeeff; align-items:center; }
+#chart-list button:hover { background:#8396fe13; }
+#chart-list strong { font:600 16px 'Segoe UI Symbol', var(--heading); }
+#chart-list span { font-size:14px; color:#c7c6ff; text-align:right; }
+#chart-list small { grid-column:1/-1; color:#aebee0; font-size:13px; line-height:1.7; }
+.moon-grid { grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr); align-items:stretch; }
+.moon-controls { justify-content:start; }
+.moon-controls button { min-width:38px; height:38px; font-size:25px; }
+#moon-today { margin-left:auto; font-size:14px; }
+#moon-month { font-size:18px; font-weight:600; width:175px; border:none; background:transparent; padding:3px; }
+#moon-days { margin-block:14px 20px; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; gap:6px; }
+#moon-days small { color:#acbadd; line-height:1.8; font-size:13px; }
+#moon-days button { display:flex; flex-direction:column; align-items:center; gap:4px; justify-content:flex-start; padding:6px 0; font-size:14px; border-radius:13px; border:1px solid transparent; background:#0c143064; color:#dfe7ff; min-height:76px; }
+#moon-days canvas { width:30px; height:30px; }
+#moon-days button small { font-size:11px; line-height:1.1; color:#fce0aa; }
+#moon-days .major-phase { background:#36386569; }
+#moon-days [aria-current] { color:#a7eafa; box-shadow:inset 0 0 0 1px #92daff5c; }
+#moon-days button:hover, #moon-events button:hover { border-color:#7c87ea; }
+#moon-days [aria-pressed=true], #moon-events [aria-pressed=true] { color:white; background:linear-gradient(135deg,#404780,#363475); border-color:#abacff; }
+.moon-zone-line { align-items:end; }
+.moon-zone-line label { font-size:13px; flex:1; min-width:0; color:#b4c3df; }
+#moon-detail { display:flex; align-items:center; flex-direction:column; justify-content:center; gap:14px; }
+#moon-date { color:#c5d1fc; letter-spacing:.08em; font-size:15px; }
+.moon-step button { font-size:24px; width:36px; min-height:36px; }
+#moon-back { display:none; }
+#moon-orbit { position:relative; width:min(100%,300px); aspect-ratio:1.1; display:grid; place-items:center; background:radial-gradient(closest-side,#99b5ff3d 45%,transparent); }
+#moon-orbit::before, #moon-orbit::after { content:''; position:absolute; inset:4% 8%; border:1px solid #91b5fd44; border-radius:50%; }
+#moon-orbit::after { inset:0 4%; border-style:dashed; opacity:.6; }
+#moon-orbit canvas { display:block; width:70%; filter:drop-shadow(0 0 16px #7e9ef975); }
+#sky #moon-phase { font-size:30px; line-height:1.2; letter-spacing:.08em; }
+#moon-moment { color:#b2c6ff; font-size:14px; margin-top:-5px; }
+#moon-facts { width:100%; display:grid; grid-template-columns:1fr 1fr 1fr; padding-block:17px; border-block:1px solid #859be63b; margin-block:6px; }
+#moon-facts div { font-size:12px; color:#b4c3e0; }
+#moon-facts strong { display:block; color:#eef3ff; font-size:18px; margin-bottom:6px; }
+#moon-upcoming { color:#ced7ff; font-size:14px; }
+.moon-milestones { margin-bottom:16px; }
+#moon-events { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-top:18px; }
+#moon-events button { display:grid; grid-template-columns:40px 1fr; align-items:center; gap:5px 8px; padding:14px 10px; border-radius:12px; border:1px solid #34436b; color:#b7c7ea; font-size:13px; background:#101730; text-align:left; }
+#moon-events canvas { width:36px; grid-row:span 2; }
+#moon-events strong { color:#f3f4ff; font-size:15px; }
+#calendar-days canvas { width:16px; height:16px; margin:0 5px 1px 0; vertical-align:middle; }
+@media (max-width: 1000px) {
+    #chart-main img { width:64px; height:64px; }
+    #chart-main article { padding:16px; }
+    #moon-days { gap:3px; }
+    #moon-days button { min-height:66px; font-size:13px; }
+    #moon-days canvas { width:24px; height:24px; }
+    #chart-map { padding:18px; }
+}
+@media (max-width: 850px) {
+    .chart-grid, .moon-grid, #chart-main, #chart-list { grid-template-columns:minmax(0,1fr); }
+    #chart-form { gap:14px; }
+    #chart-main { gap:12px; }
+    #chart-main h3 { margin:5px 0 10px; }
+    #moon-orbit { width:min(100%,230px); }
+    #moon-detail { scroll-margin-top:12px; }
+    #moon-back { display:inline-flex; }
+    #chart-list { margin-top:12px; }
+    #sky { padding-top:18px; }
+    .sky-links a { padding:12px; gap:10px; }
+    .sky-links svg { width:42px; height:42px; }
+    #moon-events { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+    .sky-heading, #chart-data .sky-row { flex-wrap:wrap; gap:10px; }
+    .sky-heading { margin-bottom:16px; }
+    .sky-heading nav a, .sky-pills button { padding:8px 10px; font-size:13px; }
+    .sky-links { gap:9px; margin-bottom:14px; }
+    .sky-links svg { width:32px; height:32px; }
+    .sky-links a { padding:11px 8px; border-radius:13px; gap:7px; }
+    .sky-links a::after { display:none; }
+    .sky-links small { margin-top:3px; font-size:11px; }
+    .sky-links strong { font-size:15px; }
+    #sky .moon-grid > .panel:first-child { padding:14px 10px; }
+    #moon-days button { border-radius:8px; min-height:63px; }
+    #moon-days button small { font-size:10px; }
+    .moon-controls { gap:4px; }
+    #moon-month { width:144px; font-size:16px; }
+    #moon-events button { padding:10px 6px; gap:5px; grid-template-columns:30px 1fr; font-size:12px; }
+    #moon-events canvas { width:28px; }
+    #calendar-days canvas { display:block; margin:0 auto 2px; }
+    #chart-form .sky-row { gap:8px; }
+    #chart-form label { font-size:13px; }
+    #chart-form input { padding-inline:7px; font-size:14px; }
+    #map-caption { font-size:12px; }
+    #chart-map { padding-inline:13px; }
+    #sky h2 { font-size:19px; }
+}
+@media (max-width: 370px) {
+    #chart-form .sky-row > label:not(.chart-check) { flex-basis:100%; }
+    .sky-links small { display:none; }
+    #moon-days button small { font-size:9px; }
+    #moon-events { grid-template-columns:1fr; }
+    #moon-facts strong { font-size:15px; }
+}

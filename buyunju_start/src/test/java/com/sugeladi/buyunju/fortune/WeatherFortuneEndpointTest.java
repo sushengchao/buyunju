@@ -84,9 +84,14 @@ public class WeatherFortuneEndpointTest {
         ResponseEntity<JsonNode> cities = http.getForEntity("/api/v1/weather/locations?q={city}", JsonNode.class, "上海");
         assertEquals(HttpStatus.OK, cities.getStatusCode());
         assertEquals(1796236, cities.getBody().path("locations").get(0).path("id").asInt());
+        assertEquals(31.22, cities.getBody().at("/locations/0/latitude").asDouble(), 0.0001);
+        assertEquals(121.46, cities.getBody().at("/locations/0/longitude").asDouble(), 0.0001);
+        assertEquals("Asia/Shanghai", cities.getBody().at("/locations/0/timezone").asText());
 
         JsonNode result = successfulReading("{\"locationId\":1796236,\"birthDate\":\"1996-04-08\",\"activity\":\"OUTDOORS\"}", null);
         assertEquals(lookupsBeforeSearch, LOCATION_LOOKUPS.get());
+        assertFalse(result.path("location").has("latitude"));
+        assertFalse(result.path("location").has("longitude"));
         assertEquals(LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(), result.path("reading").path("date").asText());
         assertEquals("ARIES", result.path("reading").path("zodiacSign").asText());
         assertEquals(95, result.path("weather").path("precipitationProbability").asInt());
@@ -180,14 +185,56 @@ public class WeatherFortuneEndpointTest {
     public void calendarMatchesDailyIncludingLeapDay() {
         JsonNode month = http.getForObject("/api/v1/fortunes/calendar?sign=LEO&month=2024-02", JsonNode.class);
         assertEquals(29, month.size());
-        assertEquals(http.getForObject("/api/v1/fortunes/daily?sign=LEO&date=2024-02-29", JsonNode.class)
-                .at("/highlights/scores"), month.at("/28/scores"));
+        JsonNode daily = http.getForObject("/api/v1/fortunes/daily?sign=LEO&date=2024-02-29", JsonNode.class);
+        assertEquals(daily.path("date"), month.at("/28/date"));
+        assertEquals(daily.at("/overall/advice"), month.at("/28/advice"));
+        assertEquals(daily.at("/highlights/keyword"), month.at("/28/keyword"));
+        assertEquals(daily.at("/highlights/scores"), month.at("/28/scores"));
+        for (String args : new String[]{"month=2024-13", "month=2024-2", "month=2024-02&timezone=Invalid/Zone"}) {
+            assertEquals(HttpStatus.BAD_REQUEST, http.getForEntity(
+                    "/api/v1/fortunes/calendar?sign=LEO&" + args, JsonNode.class).getStatusCode());
+        }
     }
 
     private ResponseEntity<JsonNode> putMine(String url, String data) {
         HttpHeaders auth = headers("reader");
         auth.setContentType(MediaType.APPLICATION_JSON);
         return http.exchange(url, HttpMethod.PUT, new HttpEntity<>(data, auth), JsonNode.class);
+    }
+
+    @Test
+    public void taskCheckInsArePrivateAndScopedToOnePairAndSevenDays() {
+        String pair = "/api/v1/me/pair-tasks/LEO/ARIES/FRIEND/";
+        String day = pair + "2024-02-29";
+        assertEquals(HttpStatus.UNAUTHORIZED, http.getForEntity(day, JsonNode.class).getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, putMine(pair + "2024-02-30", "{}").getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, putMine(pair + "2099-02-01", "{}").getStatusCode());
+        for (int i = 0; i < 2; i++) assertEquals(HttpStatus.OK, putMine(day, "{}").getStatusCode());
+        assertEquals(1, history(pair + "2024-03-06", HttpMethod.GET, "reader").getBody().size());
+        assertEquals(0, history(pair + "2024-03-07", HttpMethod.GET, "reader").getBody().size());
+        assertEquals(0, history(day.replace("FRIEND", "WORK"), HttpMethod.GET, "reader").getBody().size());
+        assertEquals(0, history(day, HttpMethod.GET, "other").getBody().size());
+        history(day, HttpMethod.DELETE, "other");
+        assertEquals("2024-02-29", history(day, HttpMethod.GET, "reader").getBody().get(0).asText());
+        assertEquals(HttpStatus.NO_CONTENT, history(day, HttpMethod.DELETE, "reader").getStatusCode());
+        assertEquals(0, history(day, HttpMethod.GET, "reader").getBody().size());
+    }
+
+    @Test
+    public void weeklyReviewRequiresLoginConsentAndOneWeekOfNotes() {
+        String url = "/api/v1/me/journal/review";
+        HttpHeaders auth = headers("reader");
+        auth.setContentType(MediaType.APPLICATION_JSON);
+        String input = "{\"consent\":true,\"notes\":{\"2024-02-29\":\"散步\",\"2024-03-06\":\"看花\"}}";
+        assertEquals(HttpStatus.UNAUTHORIZED, http.postForEntity(url, input, String.class).getStatusCode());
+        for (String wrong : new String[]{input.replace("true", "false"), input.replace("03-06", "03-07"),
+                input.replace("看花", " "), input.replace("02-29", "02-30")}) {
+            assertEquals(HttpStatus.BAD_REQUEST, http.postForEntity(url, new HttpEntity<>(wrong, auth), String.class).getStatusCode());
+        }
+        ResponseEntity<JsonNode> result = http.postForEntity(url, new HttpEntity<>(input, auth), JsonNode.class);
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertEquals("builtin", result.getBody().path("source").asText());
+        assertFalse(result.getBody().toString().contains("散步"));
     }
 
     @Test

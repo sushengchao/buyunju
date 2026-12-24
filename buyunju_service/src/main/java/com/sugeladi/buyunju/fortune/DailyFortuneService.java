@@ -11,7 +11,10 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 @Service
@@ -60,6 +63,30 @@ public class DailyFortuneService {
     public DailyFortuneDTO forSign(String sign, String date, String timezone) {
         ZodiacSign zodiac = parseSign(sign);
         return DailyFortuneContent.forDate(parseDate(date, "date"), parseTimezone(timezone), zodiac);
+    }
+
+    public static final class CalendarDay {
+        public final String date, keyword, advice;
+        public final Map<String, Integer> scores;
+
+        private CalendarDay(DailyFortuneDTO reading) {
+            date = reading.getDate();
+            keyword = reading.highlights.keyword;
+            advice = reading.getOverall().getAdvice();
+            scores = reading.highlights.scores;
+        }
+    }
+
+    public List<CalendarDay> calendarForSign(String sign, String month, String timezone) {
+        ZodiacSign zodiac = parseSign(sign);
+        LocalDate first = parseDate(month + "-01", "date");
+        ZoneId zone = parseTimezone(timezone);
+        int length = first.lengthOfMonth();
+        List<CalendarDay> days = new ArrayList<>(length);
+        for (int i = 0; i < length; i++) {
+            days.add(new CalendarDay(DailyFortuneContent.forDate(first.plusDays(i), zone, zodiac)));
+        }
+        return days;
     }
 
     public FortuneColumnsDTO columnsForSign(String sign, String date, String timezone) {

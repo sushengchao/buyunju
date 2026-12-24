@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.DateTimeException;
 import java.util.List;
 
@@ -64,6 +65,47 @@ public class NotebookController {
         if (jdbc.update("DELETE FROM zodiac_contact WHERE username=? AND id=?", user, id) == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+    }
+
+    private static final String TASK = "/pair-tasks/{sign}/{other}/{relation}/{date}";
+    private static final String PAIR = " WHERE username=? AND own_sign=? AND other_sign=? AND relation_type=?";
+
+    private LocalDate taskDay(String date) {
+        LocalDate day = LocalDate.parse(date);
+        if (day.getYear() < 1000 || day.isAfter(LocalDate.now(ZoneOffset.ofHours(14)))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请检查任务日期。");
+        }
+        return day;
+    }
+
+    @GetMapping(TASK)
+    public List<String> tasks(@RequestAttribute(USER) String user, @PathVariable("sign") ZodiacSign sign,
+                              @PathVariable("other") ZodiacSign other, @PathVariable("relation") Relationship relation,
+                              @PathVariable("date") String date) {
+        LocalDate day = taskDay(date);
+        return jdbc.query("SELECT task_day FROM pair_task_checkin" + PAIR
+                        + " AND task_day BETWEEN ? AND ? ORDER BY task_day",
+                (row, index) -> row.getString(1), user, sign.name(), other.name(), relation.name(),
+                day.minusDays(6).toString(), day.toString());
+    }
+
+    @PutMapping(TASK)
+    public List<String> complete(@RequestAttribute(USER) String user, @PathVariable("sign") ZodiacSign sign,
+                                  @PathVariable("other") ZodiacSign other, @PathVariable("relation") Relationship relation,
+                                  @PathVariable("date") String date) {
+        jdbc.update("INSERT INTO pair_task_checkin(username,own_sign,other_sign,relation_type,task_day) "
+                        + "VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE task_day=VALUES(task_day)",
+                user, sign.name(), other.name(), relation.name(), taskDay(date).toString());
+        return tasks(user, sign, other, relation, date);
+    }
+
+    @DeleteMapping(TASK)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void undo(@RequestAttribute(USER) String user, @PathVariable("sign") ZodiacSign sign,
+                     @PathVariable("other") ZodiacSign other, @PathVariable("relation") Relationship relation,
+                     @PathVariable("date") String date) {
+        jdbc.update("DELETE FROM pair_task_checkin" + PAIR + " AND task_day=?",
+                user, sign.name(), other.name(), relation.name(), taskDay(date).toString());
     }
 
     public static class Entry {

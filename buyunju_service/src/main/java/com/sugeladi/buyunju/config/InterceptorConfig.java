@@ -3,6 +3,7 @@ package com.sugeladi.buyunju.config;
 import com.sugeladi.buyunju.auth.AuthController;
 import com.sugeladi.buyunju.common.TokenInterceptor;
 import com.sugeladi.buyunju.fortune.DailyFortuneController;
+import com.sugeladi.buyunju.fortune.AssistantController;
 import com.sugeladi.buyunju.fortune.ZodiacCompatibilityController;
 import com.sugeladi.buyunju.fortune.weather.FortuneWeatherController;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ public class InterceptorConfig extends WebMvcConfigurationSupport {
         registry.addInterceptor(tokenInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns("/", "/assets/**")
+                .excludePathPatterns(AssistantController.PATH, AssistantController.PATH + "/")
                 .excludePathPatterns(AuthController.LOGIN_PATH, AuthController.LOGIN_PATH + "/",
                         AuthController.CAPTCHA_PATH, AuthController.CAPTCHA_PATH + "/")
                 .excludePathPatterns(DailyFortuneController.PATH, DailyFortuneController.PATH + "/")

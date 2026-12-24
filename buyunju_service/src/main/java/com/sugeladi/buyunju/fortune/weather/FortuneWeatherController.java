@@ -54,7 +54,12 @@ public class FortuneWeatherController {
         int length = city.codePointCount(0, city.length());
         if (length < 2 || length > 80) throw WeatherFortuneException.invalid("请输入 2 至 80 个字符的城市名称。");
         ObjectNode result = json.createObjectNode();
-        result.set("locations", json.valueToTree(weather.search(city)));
+        // Only city search needs coordinates. Keep them out of saved weather snapshots.
+        com.fasterxml.jackson.databind.node.ArrayNode locations = result.putArray("locations");
+        for (Location location : weather.search(city)) {
+            ObjectNode item = json.valueToTree(location);
+            locations.add(item.put("latitude", location.latitude).put("longitude", location.longitude));
+        }
         return result;
     }
 

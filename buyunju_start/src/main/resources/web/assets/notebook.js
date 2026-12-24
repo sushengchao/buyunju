@@ -1,7 +1,15 @@
 import { signs } from './zodiac-data.js';
 import { dailyHash } from './daily.js';
 
-const shift = (date, offset) => new Date(Date.parse(date) + offset * 86400000).toISOString().slice(0, 10);
+import { setupWeekly, shift } from './weekly.js';
+
+const guestKey = 'buyunju.journal.guest';
+function guestEntries() {
+    const rows = JSON.parse(localStorage.getItem(guestKey));
+    if (rows === null) return null;
+    if (!Array.isArray(rows)) throw new Error('无法读取本机日记。');
+    return rows;
+}
 function button(text, action) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -10,7 +18,24 @@ function button(text, action) {
     return el;
 }
 
-export function setupNotebook({ byId: $, api, getToken, message, errorText, todayIn, openLogin, onUnauthorized }) {
+// Cache only completed public calendars. Never share a pending request's AbortSignal or cache private notes.
+export function calendarLoader(api) {
+    const months = new Map();
+    return async (sign, month, timezone, signal) => {
+        const path = 'fortunes/calendar?' + new URLSearchParams({ sign, month, timezone });
+        if (months.has(path)) return months.get(path);
+        const days = await api(path, { signal });
+        if (!signal?.aborted) {
+            if (months.size >= 4) months.delete(months.keys().next().value);
+            months.set(path, days);
+        }
+        return days;
+    };
+}
+
+export function setupNotebook(options) {
+    const { byId: $, api, getToken, message, errorText, todayIn, openLogin, onUnauthorized, sky } = options;
+    const calendar = calendarLoader(api);
     const selector = $('calendar-sign'), form = $('journal-form'), days = $('calendar-days');
     const mood = $('journal-mood'), note = $('journal-note'), helpful = $('journal-help'), star = $('journal-star');
     for (const [code, name] of signs) selector.add(new Option(name, code));
@@ -18,12 +43,25 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
     let sign, date, zone, request, target, entries = [], series = [], dirty = false;
     const entryFor = day => entries.find(e => e.date === day && e.sign === sign);
     const status = (text, kind) => message('book-status', text, kind);
+    let reminderTarget = null;
+    function focusEntry(edit) {
+        if (edit) {
+            $('book-day').scrollIntoView({ block: 'center' });
+            (form.hidden ? $('guest-enable') : note).focus({ preventScroll: true });
+        } else $('week').scrollIntoView({ block: 'start' });
+    }
+    const week = setupWeekly(options, async (day, edit) => {
+        if (day !== date && !await select(day)) return;
+        focusEntry(edit);
+    });
     function failed(error) {
         if (error.status === 401 || error.status === 203) onUnauthorized();
         else status(errorText(error), 'error');
     }
     function clear() {
         request?.abort();
+        week.clear();
+        $('guest-notes').hidden = true;
         dirty = false;
         entries = [];
         series = [];
@@ -33,6 +71,7 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
         $('trend-chart').replaceChildren();
         $('trend-summary').textContent = '';
         days.replaceChildren();
+        $('book-moon').hidden = true;
         status();
     }
     function drawTrend() {
@@ -83,6 +122,7 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
             if (d.date === today) cell.setAttribute('aria-current', 'date');
             days.append(cell);
         });
+        sky.decorate(days, date, zone);
         drawTrend();
     }
     async function select(next, nextSign = sign, success = '') {
@@ -102,19 +142,32 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
         $('book-day').textContent = date + ' · ' + signs.get(sign);
         $('book-advice').textContent = '';
         $('book-link').href = dailyHash(sign, date, zone);
-        const calendar = m => api('fortunes/calendar?' + new URLSearchParams({ sign, month: m, timezone: zone }), options);
         status('正在读取日历…');
+        let current;
         try {
-            const [current, prior, reading] = await Promise.all([calendar(month),
-                Number(date.slice(-2)) < 7 ? calendar(previous) : [],
-                api('fortunes/daily?' + new URLSearchParams({ sign, date, timezone: zone }), options)]);
+            let prior;
+            [current, prior] = await Promise.all([calendar(sign, month, zone, controller.signal),
+                Number(date.slice(-2)) < 7 ? calendar(sign, previous, zone, controller.signal) : []]);
             if (controller.signal.aborted) return;
             series = [...prior, ...current];
-            $('book-day').textContent += ' · ' + reading.highlights.keyword;
-            $('book-advice').textContent = reading.overall.advice;
-            drawMonth(current);
-            if (token) {
-                const [records, favorites, earlier] = await Promise.all([
+            const reading = current.find(day => day.date === date);
+            $('book-day').textContent += ' · ' + reading.keyword;
+            $('book-advice').textContent = reading.advice;
+            let local = null;
+            if (!token) {
+                $('guest-notes').hidden = false;
+                try {
+                    local = guestEntries();
+                } catch {
+                    drawMonth(current);
+                    status('本机存储不可用，请登录使用账号日记。', 'error');
+                    return;
+                }
+                $('guest-enable').hidden = !!local;
+                $('guest-clear').hidden = !local;
+            }
+            if (token || local) {
+                const [records, favorites, earlier] = local ? [local, local.filter(row => row.favorite), []] : await Promise.all([
                     api('me/journal?month=' + month, { ...options, token }),
                     api('me/journal?favorites=true', { ...options, token }),
                     prior.length ? api('me/journal?month=' + previous, { ...options, token }) : []
@@ -132,11 +185,15 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
                 }
                 if (!favorites.length) $('favorites').textContent = '勾选收藏并保存后，可在这里快速回看。';
                 form.hidden = false;
-                drawMonth(current);
             }
+            drawMonth(current);
+            week.draw(entries, series, sign, date, todayIn(zone), !!(token || local));
             status(success, 'success');
+            return true;
         } catch (error) {
-            if (!controller.signal.aborted) failed(error);
+            if (controller.signal.aborted) return;
+            if (current && !days.childElementCount) drawMonth(current);
+            failed(error);
         }
     }
     async function save(remove) {
@@ -147,8 +204,15 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
         const controls = [...form.elements];
         controls.forEach(el => el.disabled = true);
         try {
-            await api('me/journal/' + sign + '/' + date, { token: getToken(), signal,
-                method: remove ? 'DELETE' : 'PUT', body: remove ? undefined : body });
+            if (getToken()) {
+                await api('me/journal/' + sign + '/' + date, { token: getToken(), signal,
+                    method: remove ? 'DELETE' : 'PUT', body: remove ? undefined : body });
+            } else {
+                const rows = guestEntries()?.filter(row => row.date !== date || row.sign !== sign);
+                if (!rows) return status('本机日记已停用，请刷新页面。', 'error');
+                if (!remove) rows.unshift({ ...body, date, sign });
+                localStorage.setItem(guestKey, JSON.stringify(rows));
+            }
             if (signal.aborted) return;
             dirty = false;
             select(date, sign, remove ? '已删除。' : '日记和收藏已保存。');
@@ -162,6 +226,20 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
     form.onsubmit = event => { event.preventDefault(); save(false); };
     $('journal-delete').onclick = () => save(true);
     $('journal-login').onclick = openLogin;
+    $('guest-enable').onclick = async () => {
+        try {
+            if (!guestEntries()) localStorage.setItem(guestKey, '[]');
+            if (await select(date)) note.focus();
+        } catch {
+            status('无法启用本机存储，请登录使用账号日记。', 'error');
+        }
+    };
+    $('guest-clear').onclick = () => {
+        if (getToken() || !confirm('确定清除这个浏览器中的所有本机日记、收藏和未保存内容？账号数据会保留。')) return;
+        localStorage.removeItem(guestKey);
+        dirty = false;
+        select(date);
+    };
     $('trend-span').onchange = $('trend-type').onchange = drawTrend;
     selector.onchange = () => {
         followProfile = false;
@@ -175,6 +253,24 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
         location.hash = 'history';
     };
     return {
+        openDay(day, timezone) {
+            target = new URLSearchParams({ date: day, timezone });
+            if (sign) target.set('sign', sign);
+            reminderTarget = null;
+            location.hash = 'history';
+        },
+        leave() {
+            week.cancel();
+            reminderTarget = null;
+        },
+        async goToToday(edit) {
+            if (location.hash !== '#history') {
+                reminderTarget = edit;
+                location.hash = 'history';
+            } else if (date === todayIn(zone) || await select(todayIn(zone))) {
+                focusEntry(edit);
+            }
+        },
         clear(keepSelection) {
             target = keepSelection && date ? new URLSearchParams({ sign, date, timezone: zone }) : null;
             clear();
@@ -185,13 +281,15 @@ export function setupNotebook({ byId: $, api, getToken, message, errorText, toda
         profileReady(profileSign) {
             if (followProfile && profileSign && profileSign !== sign && !dirty) select(date, profileSign);
         },
-        show(defaultSign, timezone) {
+        async show(defaultSign, timezone) {
             followProfile = !target;
             zone = target?.get('timezone') || timezone;
             const picked = target?.get('sign') || defaultSign || sign || selector.value;
-            const day = target?.get('date') || (picked === sign && date) || todayIn(zone);
+            const edit = reminderTarget;
+            reminderTarget = null;
+            const day = edit != null ? todayIn(zone) : target?.get('date') || (picked === sign && date) || todayIn(zone);
             target = null;
-            select(day, picked);
+            if (await select(day, picked) && edit != null && location.hash === '#history') focusEntry(edit);
         }
     };
 }

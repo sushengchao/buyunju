@@ -69,10 +69,14 @@ function readSession() {
 }
 
 function setSession(next) {
+    assistant.reset();
+    sky.reset();
+    exploreView?.reset();
     cancelFortuneRequest();
     todayView.clear();
     fortuneBirth.value = '';
     session = next;
+    closePlans();
     notebook.clear(Boolean(next) && location.hash === '#history');
     compatibilityView.refresh();
     profile = null;
@@ -96,7 +100,7 @@ function setSession(next) {
 }
 
 function updateAccount() {
-    byId('account-button').firstChild.textContent = session ? '已登录 ' : '登录 ';
+    byId('account-label').textContent = session ? '已登录' : '登录';
     byId('profile-guest').hidden = Boolean(session);
     byId('profile-content').hidden = !session;
     byId('logout-button').hidden = !session;
@@ -132,6 +136,8 @@ function isZodiacHome() {
 }
 
 function renderRoute() {
+    assistant.reset();
+    closePlans();
     cancelFortuneRequest();
     musicView.collapse();
     // 默认入口展示个性化首页，手动分享链接仍直接打开指定的运势。
@@ -150,6 +156,8 @@ function renderRoute() {
     const onProfile = hash === '#profile';
     const onHistory = hash === '#history';
     const onTools = hash === '#tools';
+    const onSky = hash === '#chart' || hash === '#moon';
+    const onExplore = ['#explore', '#personality', '#quiz'].includes(hash);
     const onBirthday = hash === '#birthday';
     const onDaily = hash.startsWith('#daily?');
     const onWeather = hash === '#weather' || hash === '#reading';
@@ -159,7 +167,7 @@ function renderRoute() {
         updateReadingMode();
     }
 
-    byId('fortune').hidden = onProfile || onHistory || onTools;
+    byId('fortune').hidden = onProfile || onHistory || onTools || onSky || onExplore;
     byId('fortune').dataset.view = loading ? 'loading' : onBirthday ? 'birthday' : onDaily ? 'daily'
         : onWeather ? 'weather' : 'home';
     byId('profile-loading').hidden = !loading;
@@ -175,7 +183,11 @@ function renderRoute() {
     byId('profile').hidden = !onProfile;
     byId('history').hidden = !onHistory;
     byId('tools').hidden = !onTools;
-    const activeLink = onTools || onWeather ? 'tools-link' : onHistory ? 'history-link'
+    sky.route(onSky ? hash.slice(1) : '');
+    byId('explore-view').hidden = !onExplore;
+    if (onExplore) showExplore(hash);
+    else exploreView?.leave();
+    const activeLink = onTools || onWeather || onSky || onExplore ? 'tools-link' : onHistory ? 'history-link'
         : onProfile ? 'profile-link' : 'fortune-link';
     for (const link of document.querySelectorAll('.primary-nav a')) {
         if (link.id === activeLink) link.setAttribute('aria-current', 'page');
@@ -186,7 +198,7 @@ function renderRoute() {
     const homeZone = todayView.zone();
     const homeHref = homeSign ? dailyHash(homeSign, todayIn(homeZone), homeZone) : '#sign-picker';
     todayView.home(homeSign, homeHref);
-    const title = onTools ? '免费测算' : onHistory ? '历史记录' : onProfile ? '个人资料'
+    const title = onExplore ? '趣味探索' : onSky ? byId('sky-title').textContent : onTools ? '免费测算' : onHistory ? '历史记录' : onProfile ? '个人资料'
         : onBirthday ? '公历生日查星座' : onWeather || onDaily ? byId('reading-title').textContent : '十二星座';
     document.title = `卜运居 · ${title}`;
     if (onBirthday) birthdayInput.max = todayIn(shanghai);
@@ -194,9 +206,10 @@ function renderRoute() {
     if (hash === '#sign-picker') byId('sign-picker').scrollIntoView();
     else if (fromHome || !keepDailyPosition) window.scrollTo(0, 0);
     if (onHistory) {
+        if (session) assistant.loadMode();
         historyView.show();
         notebook.show(todayView.sign(), todayView.zone());
-    }
+    } else notebook.leave();
     if (onProfile && session && !profile) loadProfile();
 }
 
@@ -224,6 +237,7 @@ byId('birthday-form').addEventListener('submit', async (event) => {
         const link = byId('birthday-daily');
         const dailyLink = () => dailyHash(data.zodiacSign, todayIn(shanghai), shanghai);
         heading.textContent = data.zodiacName;
+        byId('birthday-art').src = zodiacArtUrl(data.zodiacSign);
         link.href = dailyLink();
         link.onclick = (event) => {
             link.href = dailyLink();
@@ -267,12 +281,14 @@ function updateReadingMode() {
 
 function showFortune(result, snapshot = null) {
     musicView.matchPage(result.zodiacSign);
+    assistant.track(result, 'overall', snapshot);
+    byId('reading-ask').hidden = false;
     const isToday = location.hash.startsWith('#daily?') && result.highlights && result.date === todayIn(result.timezone);
     if (isToday) {
         byId('today').dataset.theme = zodiacProfiles.get(result.zodiacSign).theme;
         todayView.show(result);
     }
-    renderHighlights(byId('result-highlights'), isToday ? null : result);
+    renderHighlights(byId('result-highlights'), isToday ? null : result, false, assistant);
     const dates = result.startDate ? `${result.startDate} 至 ${result.endDate}` : result.date;
     byId('result-date').textContent = `${dates} · ${result.timezone}`;
     byId('result-zodiac').textContent = result.zodiacName;
@@ -303,6 +319,8 @@ function showFortune(result, snapshot = null) {
 }
 
 function clearFortune() {
+    assistant.reset();
+    byId('reading-ask').hidden = true;
     todayView.clear();
     renderHighlights(byId('result-highlights'), null);
     for (const [id, text] of basicResult) byId(id).textContent = text;
@@ -410,6 +428,7 @@ byId('use-profile-birth').addEventListener('click', () => {
 
 function fillProfile(data) {
     todayView.restore();
+    byId('chart-profile').hidden = !data?.birthDate;
     const fields = profileForm.elements;
     fields.nickname.value = data?.nickname || '';
     fields.gender.value = data?.gender || '';
@@ -613,16 +632,47 @@ const citySearch = setupCitySearch({ byId, api, message, errorText, onLocation: 
     refreshDates();
 } });
 const musicView = setupMusic({ byId, message });
-const todayView = setupToday({ byId, api, todayIn, citySearch, getProfile: () => profile,
+const assistant = setupAssistant({ byId, api, todayIn, message, errorText, getProfile: () => profile,
+    getSign: () => todayView.sign(), collapseMusic: musicView.collapse });
+const todayView = setupToday({ byId, api, todayIn, assistant, citySearch, getProfile: () => profile,
     getToken: () => session?.accessToken, onCityChange: updateReadingMode });
 const zodiacGuide = setupZodiacGuide({ byId, playSign: musicView.playSign });
 import { setupNotebook } from './notebook.js';
+import { setupSky } from './sky.js';
+import { setupTasks } from './pair-tasks.js';
+import { setupReminders } from './reminders.js';
+import { setupPreview } from './share-preview.js';
 function onUnauthorized() {
     setSession(null);
 }
-const bookOptions = { byId, api, message, errorText, getToken: () => session?.accessToken, openLogin, todayIn, onUnauthorized };
-const notebook = setupNotebook(bookOptions);
-const compatibilityView = setupCompatibility(bookOptions);
+const { preview, closePlans } = setupPreview(byId);
+let exploreView;
+async function showExplore(hash) {
+    for (const link of document.querySelectorAll('#explore-view nav a')) {
+        if (link.hash === hash) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    }
+    try {
+        if (!exploreView) {
+            message('explore-status', '正在加载趣味探索…');
+            const { setupExplore } = await import('./explore.js');
+            if (location.hash !== hash) return;
+            exploreView ??= setupExplore({ byId, message, preview, todayIn });
+        }
+        exploreView.show(hash);
+    } catch (error) {
+        console.error(error);
+        message('explore-status', '趣味探索加载失败，请刷新页面重试。', 'error');
+    }
+}
+const bookOptions = { byId, api, message, errorText, getToken: () => session?.accessToken, openLogin, todayIn, onUnauthorized,
+    preview, modelAvailable: assistant.modelAvailable, collapseMusic: musicView.collapse, getSign: () => todayView.sign() };
+const sky = setupSky({ byId, api, message, todayIn, getZone: todayView.zone,
+    getBirthday: () => profile?.birthDate, openDay: (date, zone) => notebook.openDay(date, zone) });
+const notebook = setupNotebook({ ...bookOptions, sky });
+const tasks = setupTasks(bookOptions);
+const compatibilityView = setupCompatibility({ ...bookOptions, assistant, tasks });
+setupReminders({ byId, collapseMusic: musicView.collapse, goToToday: notebook.goToToday, choosePair: tasks.choose });
 const dailyView = setupDaily({ byId, api, message, todayIn, showFortune, clearFortune,
     getToken: () => session?.accessToken, rememberSign: todayView.rememberSign,
     showGuide(sign) {
@@ -676,6 +726,7 @@ import { renderHighlights, setupToday } from './today.js';
 import { dailyHash, opensInPlace, setupDaily } from './daily.js';
 import { setupCompatibility } from './compatibility.js';
 import { setupTools } from './tools.js';
-import { signs, zodiacProfiles } from './zodiac-data.js';
+import { signs, zodiacArtUrl, zodiacProfiles } from './zodiac-data.js';
 import { setupMusic } from './music.js';
 import { setupZodiacGuide } from './zodiac-guide.js';
+import { setupAssistant } from './assistant.js';

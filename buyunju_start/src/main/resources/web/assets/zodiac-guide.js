@@ -1,4 +1,4 @@
-import { zodiacElements, zodiacProfiles } from './zodiac-data.js';
+import { zodiacArtUrl, zodiacElements, zodiacProfiles } from './zodiac-data.js';
 
 export function setupZodiacGuide({ byId, playSign }) {
     const section = byId('zodiac-guide');
@@ -28,11 +28,11 @@ export function setupZodiacGuide({ byId, playSign }) {
             const illustration = new Image();
             illustration.alt = '';
             illustration.decoding = 'async';
-            illustration.src = new URL(`./zodiac/${code.toLowerCase()}.webp`, import.meta.url).href;
+            illustration.src = zodiacArtUrl(code);
             art.replaceChildren(illustration);
             title.textContent = profile.name;
             byId('zodiac-guide-english').textContent = profile.english;
-            byId('zodiac-guide-glyph').textContent = profile.glyph;
+            byId('zodiac-guide-glyph').textContent = profile.glyph + '\uFE0E';
             byId('zodiac-guide-dates').textContent = profile.dates;
             byId('zodiac-guide-element').textContent = zodiacElements[profile.theme];
             byId('zodiac-guide-symbol').textContent = profile.symbol;

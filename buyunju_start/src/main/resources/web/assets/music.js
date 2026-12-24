@@ -39,12 +39,14 @@ export function setupMusic({ byId, message }) {
         player.dataset.theme = profile.theme;
         sign.value = selected;
         byId('music-title').textContent = tracks.get(selected).title;
-        byId('music-glyph').textContent = profile.glyph;
+        byId('music-glyph').textContent = profile.glyph + '\uFE0E';
         byId('music-caption').textContent = `${profile.name} · ${zodiacElements[profile.theme]}`;
     }
 
     function updatePlayback() {
         const playing = !audio.paused;
+        expand.toggleAttribute('data-playing', playing);
+        expand.setAttribute('aria-label', playing ? '星座音乐，正在播放' + tracks.get(selected).title : '星座音乐');
         play.setAttribute('aria-label', playing ? '暂停' : '播放');
         play.firstElementChild.textContent = playing ? 'Ⅱ' : '▶';
     }
@@ -122,11 +124,20 @@ export function setupMusic({ byId, message }) {
     });
     follow.addEventListener('click', () => setFollowing(!following));
     function setExpanded(expanded) {
-        player.toggleAttribute('data-expanded', expanded);
+        const restoreFocus = !expanded && player.contains(document.activeElement);
+        player.hidden = !expanded;
         expand.setAttribute('aria-expanded', String(expanded));
-        expand.setAttribute('aria-label', expanded ? '收起播放器' : '展开播放器');
+        if (expanded) byId('music-close').focus({ preventScroll: true });
+        else if (restoreFocus) expand.focus({ preventScroll: true });
     }
-    expand.addEventListener('click', () => setExpanded(!player.hasAttribute('data-expanded')));
+    expand.addEventListener('click', () => setExpanded(player.hidden));
+    byId('music-close').addEventListener('click', () => setExpanded(false));
+    document.addEventListener('click', event => {
+        if (!player.hidden && !player.contains(event.target) && !expand.contains(event.target)) setExpanded(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (!player.hidden && event.key === 'Escape') setExpanded(false);
+    });
     position.addEventListener('input', () => { audio.currentTime = Number(position.value); });
     for (const event of ['play', 'pause', 'emptied']) audio.addEventListener(event, updatePlayback);
     for (const event of ['loadedmetadata', 'timeupdate', 'emptied']) audio.addEventListener(event, updatePosition);

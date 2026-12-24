@@ -1,4 +1,4 @@
-import { signs, zodiacProfiles } from './zodiac-data.js';
+import { signs, zodiacArtUrl, zodiacProfiles } from './zodiac-data.js';
 
 const homeZone = 'Asia/Shanghai';
 const periodLabels = new Map([['day', '日运'], ['week', '周运'], ['month', '月运']]);
@@ -27,12 +27,16 @@ export function setupDaily({ byId, api, message, todayIn, showFortune, clearFort
         const icon = document.createElement('span');
         icon.setAttribute('aria-hidden', 'true');
         icon.className = 'sign-grid-glyph';
-        icon.textContent = profile.glyph;
+        icon.textContent = profile.glyph + '\uFE0E';
+        const art = new Image(132, 132);
+        art.alt = '';
+        art.decoding = 'async';
+        art.src = zodiacArtUrl(sign);
         const name = document.createElement('span');
         name.textContent = profile.name;
         const dates = document.createElement('small');
-        dates.textContent = profile.dates;
-        link.append(icon, name, dates);
+        dates.textContent = profile.dates.replaceAll('-', '.').replace(' 至 ', ' – ');
+        link.append(icon, art, name, dates);
         link.addEventListener('click', event => {
             if (opensInPlace(event)) {
                 rememberSign(sign);
@@ -40,6 +44,15 @@ export function setupDaily({ byId, api, message, todayIn, showFortune, clearFort
             }
         });
         grid.append(link);
+    }
+
+    const filters = document.querySelectorAll('.sign-filters button');
+    for (const filter of filters) {
+        filter.addEventListener('click', () => {
+            const theme = filter.dataset.theme;
+            for (const button of filters) button.setAttribute('aria-pressed', String(button === filter));
+            for (const link of grid.children) link.hidden = theme !== 'all' && link.dataset.theme !== theme;
+        });
     }
 
     function refreshLinks() {

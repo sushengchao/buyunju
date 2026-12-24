@@ -25,9 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.ArrayList;
 import java.util.List;
-import java.time.YearMonth;
 
 @RestController
 public class DailyFortuneController {
@@ -80,20 +78,9 @@ public class DailyFortuneController {
     }
 
     @GetMapping(CALENDAR_PATH)
-    public List<Map<String, Object>> calendar(@RequestParam("sign") String sign, @RequestParam("month") String month,
-                                              @RequestParam(value = "timezone", required = false) String timezone) {
-        service.forSign(sign, month + "-01", timezone);
-        YearMonth selected = YearMonth.parse(month);
-        List<Map<String, Object>> days = new ArrayList<>();
-        for (int day = 1; day <= selected.lengthOfMonth(); day++) {
-            DailyFortuneDTO reading = service.forSign(sign, selected.atDay(day).toString(), timezone);
-            Map<String, Object> item = new LinkedHashMap<>();
-            item.put("date", reading.getDate());
-            item.put("scores", reading.highlights.scores);
-            item.put("keyword", reading.highlights.keyword);
-            days.add(item);
-        }
-        return days;
+    public List<DailyFortuneService.CalendarDay> calendar(@RequestParam("sign") String sign,
+            @RequestParam("month") String month, @RequestParam(value = "timezone", required = false) String timezone) {
+        return service.calendarForSign(sign, month, timezone);
     }
 
     @GetMapping(path = PERIOD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)

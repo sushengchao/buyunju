@@ -1,63 +1,87 @@
-.mobile-nav-icon { display: none; }
-
-@media (max-width: 650px) {
+@media (max-width: 760px) {
     :root {
-        --mobile-nav-height: 62px;
-        --mobile-nav-space: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px));
-        --mobile-player-space: 72px;
-        scroll-padding-block-end: calc(var(--mobile-nav-space) + var(--mobile-player-space));
+        --header-height: 60px;
+        --shell: calc(100% - 36px);
+        --mobile-nav-space: calc(62px + env(safe-area-inset-bottom, 0px));
+        scroll-padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+        scroll-padding-block-end: var(--mobile-nav-space);
     }
-
-    body {
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: calc(var(--mobile-nav-space) + var(--mobile-player-space));
-    }
-    .shell {
-        width: calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)));
-    }
-    .masthead { min-height: 62px; padding-block: 7px; }
+    body { padding-bottom: var(--mobile-nav-space); }
+    .site-header { padding-top: env(safe-area-inset-top, 0px); }
+    .masthead { grid-template-columns: 1fr auto; }
     .primary-nav {
-        position: fixed; z-index: 6; inset: auto 0 0;
-        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+        position: fixed; inset: auto 0 0;
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0;
         min-height: var(--mobile-nav-space);
         padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-        border-top: 1px solid var(--line); background: var(--panel);
-        box-shadow: 0 -5px 18px #241d2d0a;
+        border-top: 1px solid var(--line); background: #0d142cee; backdrop-filter: blur(20px);
     }
-    .primary-nav a {
-        display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
-        min-height: var(--mobile-nav-height); border: 0;
-        font-size: 12px; line-height: 1.3;
-    }
-    .primary-nav a[aria-current] { color: var(--purple-dark); }
+    .primary-nav a { flex-direction: column; font-size: 12px; gap: 4px; }
+    .primary-nav .icon { width: 22px; height: 22px; }
+    .primary-nav a[aria-current] { color: var(--purple); }
     .primary-nav a:focus-visible { outline-offset: -3px; }
-    .mobile-nav-icon {
-        display: grid; place-items: center; width: 34px; height: 26px; border-radius: 999px;
-        font: 19px/1 "Segoe UI Symbol", sans-serif;
+    .brand { font-size: 21px; }
+    .header-actions .account-button { min-height: 36px; padding: 7px 14px; }
+    .hero-image { object-position: 67% 30%; }
+    .hero::after {
+        background: linear-gradient(0deg, var(--paper), transparent 30%),
+            linear-gradient(90deg, #080d20ba, transparent 79%);
     }
-    .primary-nav a[aria-current] .mobile-nav-icon { background: var(--purple-soft); }
-
-    .hero { min-height: 216px; margin-top: 14px; padding: 20px; align-items: center; }
-    .hero h1 { margin-block: 9px; font-size: clamp(32px, 9vw, 46px); }
-    .hero-description { font-size: 13px; line-height: 1.55; max-width: 24em; }
-    #sign-picker { margin-top: 22px; }
-    .sign-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .sign-grid a { gap: 3px; padding-block: 9px; font-size: 14px; }
-    .sign-grid-glyph { width: 29px; font-size: 19px; }
-    .sign-grid small { font-size: 10px; }
-    .music-player {
-        inset: auto max(10px, env(safe-area-inset-right, 0px)) calc(var(--mobile-nav-space) + 8px) max(10px, env(safe-area-inset-left, 0px));
-        width: auto; min-height: 56px; padding: 5px 10px;
-        max-height: calc(100dvh - var(--mobile-nav-space) - env(safe-area-inset-top, 0px) - 20px);
-    }
-    .music-expand, .music-player .music-play { width: 44px; height: 44px; }
-    .music-player[data-expanded] .music-skip { min-width: 44px; min-height: 44px; }
-    .music-track h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hero h1 { font-size: 37px; margin: 12px 0; }
+    .hero-description { font-size: 14px; }
+    .hero-actions .button { min-height: 44px; font-size: 14px; padding-inline: 16px; gap: 7px; }
+    #sign-picker { margin-top: 12px; }
+    #sign-picker .section-heading { gap: 12px; margin-bottom: 14px; }
+    #sign-title { font-size: 22px; gap: 8px; }
+    #sign-title .icon { width: 23px; height: 23px; }
+    #recent-sign { margin-left: auto; font-size: 13px; }
+    .sign-filters { flex-basis: 100%; justify-content: space-between; }
+    .sign-filters button { flex: 1; min-height: 38px; padding-inline: 5px; font-size: 13px; gap: 4px; }
+    .sign-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .sign-grid a { padding: 10px 0 13px; font-size: 16px; border-radius: 14px; }
+    .sign-grid small { font-size: 12px; letter-spacing: .02em; margin-top: 4px; }
+    .sign-grid-glyph { font-size: 15px; top: 9px; left: 9px; }
+    .footer-inner { font-size: 11px; }
 }
-
-@media (max-width: 359px) {
-    .sign-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .zodiac-emblem { right: 12px; }
+@media (max-width: 560px) {
+    .hero { min-height: 370px; align-items: end; padding: 170px 0 18px; }
+    .hero-image { height: 270px; object-position: 85% top; }
+    .hero::after {
+        background: linear-gradient(0deg, var(--paper) 0%, #080d20b3 22%, transparent 68%) top / 100% 271px no-repeat,
+            linear-gradient(0deg, var(--paper) 0%, transparent 100%);
+    }
+    .hero-date { font-size: 12px; gap: 7px; }
+    .hero-date .icon { width: 17px; height: 17px; }
+    .hero h1 { font-size: clamp(32px, 9.5vw, 42px); }
+    .hero-description { max-width: none; letter-spacing: 0; font-size: 13px; text-wrap: pretty; }
+    .hero-description span { display: inline-block; }
+    .hero-actions { margin-top: 20px; }
+    .hero-actions .button { flex: 1; padding-inline: 5px; }
+    .sign-grid img { width: 80%; }
+    .sign-grid-glyph { font-size: 13px; top: 8px; left: 7px; }
+    .sign-grid small { font-size: 11px; }
+    .birthday-result .button { width: 100%; }
+    .birthday-view .section-heading { flex-wrap: wrap; }
     .zodiac-facts div { padding-inline: 2px; }
     .zodiac-facts dt { font-size: 11px; }
+}
+@media (max-width: 374px) {
+    :root { --shell: calc(100% - 24px); }
+    .sign-grid { gap: 7px; }
+    .sign-grid a { font-size: 14px; }
+    .sign-grid small { font-size: 10px; }
+    .sign-filters button { gap: 3px; padding-inline: 2px; }
+    .hero-actions { gap: 7px; }
+    .hero-actions .button { font-size: 13px; gap: 4px; }
+    .zodiac-emblem { right: 12px; }
+}
+@media (max-width: 330px) {
+    .header-actions { gap: 6px; }
+    .header-actions .account-button { padding-inline: 10px; }
+    .brand { font-size: 19px; gap: 4px; }
+    .sign-filters .icon { display: none; }
+    .sign-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sign-grid a:hover, .sign-grid a:hover img, .button:hover { transform: none; }
 }

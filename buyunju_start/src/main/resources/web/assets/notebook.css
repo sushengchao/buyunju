@@ -15,12 +15,12 @@
 }
 #calendar-days small { display: block; font-size: 12px; }
 #calendar-days [aria-current], #calendar-days button:hover, #favorites button:hover { border-color: var(--purple); }
-#calendar-days [aria-pressed=true], .pair-ratings .focus { background: var(--purple); color: white; }
-#calendar-days [aria-pressed=true] small { color: var(--gold); }
-#trend-chart { display: flex; height: 104px; gap: 2px; margin-bottom: 8px; background: var(--paper); }
+#calendar-days [aria-pressed=true], .pair-ratings .focus { background: var(--primary); color: white; }
+#calendar-days [aria-pressed=true] small { color: #f5eeff; }
+#trend-chart { display: flex; height: 104px; gap: 2px; margin-bottom: 8px; background: #0b1127; border-radius: 8px; overflow: hidden; }
 #trend-chart button { flex: 1; min-width: 0; border: 0; padding: 0; font-size: 12px; color: var(--ink);
-    background: linear-gradient(to top, var(--tone,#d7c7e6) var(--level,0%), transparent 0); }
-#trend-chart button:hover, #trend-chart [aria-pressed=true] { --tone: #ebc890; }
+    background: linear-gradient(to top, var(--tone,#403b86) var(--level,0%), transparent 0); }
+#trend-chart button:hover, #trend-chart [aria-pressed=true] { --tone: #7552cf; }
 #journal-note { width: 100%; resize: vertical; border-radius: 10px; padding: 12px; border: 1px solid var(--line); }
 #journal-star { width: auto; min-height: auto; }
 #journal-form label { display: flex; align-items: center; gap: 6px; }

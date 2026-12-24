@@ -3,69 +3,149 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f7f4ee">
+    <meta name="theme-color" content="#080d20">
     <meta name="description" content="按公历生日查看星座运势，获得日常行动建议。">
     <title>卜运居 · 十二星座</title>
-    <link rel="icon" href="data:,">
+    <link rel="icon" href="./assets/star.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./assets/styles.css">
     <link rel="stylesheet" href="./assets/music.css">
     <link rel="stylesheet" href="./assets/zodiac-guide.css">
     <link rel="stylesheet" href="./assets/mobile.css">
     <link rel="stylesheet" href="./assets/today.css">
     <link rel="stylesheet" href="./assets/notebook.css">
+    <link rel="stylesheet" href="./assets/assistant.css">
+    <link rel="stylesheet" href="./assets/plans.css">
+    <link rel="stylesheet" href="./assets/sky.css">
+    <link rel="stylesheet" href="./assets/explore.css">
     <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
 <header class="site-header">
     <div class="shell masthead">
-        <a href="#fortune" class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>卜运居</span></a>
+        <a href="#fortune" class="brand"><img class="brand-mark" src="./assets/star.svg" alt="" width="42" height="42">卜运居</a>
         <nav aria-label="主导航" class="primary-nav">
-            <a href="#fortune" id="fortune-link" aria-current="page"><span class="mobile-nav-icon" aria-hidden="true">✦</span>星座</a>
-            <a href="#tools" id="tools-link"><span class="mobile-nav-icon" aria-hidden="true">◇</span>免费测算</a>
-            <a href="#profile" id="profile-link"><span class="mobile-nav-icon" aria-hidden="true">◎</span>个人资料</a>
-            <a href="#history" id="history-link"><span class="mobile-nav-icon" aria-hidden="true">◷</span>历史记录</a>
+            <a href="#fortune" id="fortune-link" aria-current="page">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q11 11 18 12Q11 13 10 21Q9 13 2 12Q9 11 10 3ZM19 2v6m-3-3h6m-2 11v4m-2-2h4"/></svg>星座
+            </a>
+            <a href="#tools" id="tools-link">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM8 6V3h8v3M8 10h8M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1m3.9 0h.1"/></svg>免费测算
+            </a>
+            <button type="button" id="assistant-open" class="assistant-open" aria-haspopup="dialog" aria-controls="assistant">
+                <span class="ai-orb" aria-hidden="true"></span>小卜 AI
+            </button>
+            <a href="#profile" id="profile-link">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M4 21a8 6 0 0 1 16 0"/></svg>个人资料
+            </a>
+            <a href="#history" id="history-link">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 9a9 9 0 1 1 .4 7M12 7v5l3 2"/></svg>历史记录
+            </a>
         </nav>
-        <button type="button" class="button button-outline account-button" id="account-button">登录 <span aria-hidden="true">↗</span></button>
+        <div class="header-actions">
+            <button type="button" id="reminder-open" data-reminders aria-haspopup="dialog" aria-label="提醒设置" title="提醒设置">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM10 20q2 3 4 0"/></svg>
+            </button>
+            <button type="button" id="music-expand" class="music-expand" aria-controls="music-player" aria-expanded="false" aria-label="星座音乐">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4M7 5v14M12 2v20M17 7v10M22 9v6"/></svg>
+                <span>星座音乐</span>
+            </button>
+            <button type="button" class="button button-outline account-button" id="account-button">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M4 21a8 6 0 0 1 16 0"/></svg>
+                <span id="account-label">登录</span>
+            </button>
+        </div>
     </div>
 </header>
 
-<div class="shell site-layout">
+<div class="site-layout">
 <main>
     <div id="fortune" class="view" data-view="home">
         <p id="profile-loading" class="message" role="status" hidden>正在读取你的星座…</p>
         <section class="hero" aria-labelledby="hero-title">
-            <img class="hero-image" src="./assets/celestial-landscape.webp" width="1536" height="1024" alt="" fetchpriority="high">
+            <img class="hero-image" src="./assets/orbit.webp" width="2172" height="724" alt="" fetchpriority="high">
             <div class="hero-content">
-                <p class="hero-date"><span aria-hidden="true">✦</span><time id="hero-date"></time></p>
+                <p class="hero-date">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/><path d="M17 2v8m-4-4h8"/></svg>
+                    <time id="hero-date"></time>
+                </p>
                 <h1 id="hero-title">探索你的星座</h1>
-                <p class="hero-description">从星座性格到今日运势，<br>再看看你和另一个星座如何相处。</p>
+                <p class="hero-description">解读星座性格，查看今日运势，<span>探索你们的契合度。</span></p>
                 <a id="home-today" hidden></a>
                 <div class="hero-actions">
-                    <a class="button button-gold" href="#sign-picker">选择星座 <span aria-hidden="true">↓</span></a>
-                    <a class="button" href="#birthday">用生日查星座</a>
+                    <a class="button button-primary" href="#sign-picker">选择星座
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+                    </a>
+                    <a class="button button-outline" href="#birthday">
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h.2m3.8 0h.2"/></svg>
+                        用生日查星座
+                    </a>
                 </div>
             </div>
         </section>
 
+        <nav id="sky-links" class="sky-links" aria-label="星盘、月相与趣味探索">
+            <a href="#chart">
+                <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="22" stroke-dasharray="1 3.6"/>
+                    <path d="M30 12 45.6 39 14.4 39ZM30 48 14.4 21 45.6 21Z"/><path d="M30 20Q31 29 40 30Q31 31 30 40Q29 31 20 30Q29 29 30 20" fill="currentColor"/></svg>
+                <span><strong>个人星盘</strong><small>太阳 · 月亮 · 上升</small></span>
+            </a>
+            <a href="#moon">
+                <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" stroke-dasharray="2 4"/>
+                    <path d="M35 11A20 20 0 1 0 49 35A17 17 0 0 1 35 11Z" fill="#a5bcff44"/><path d="M42 14Q42 22 50 22Q42 22 42 30Q42 22 34 22Q42 22 42 14" fill="currentColor"/></svg>
+                <span><strong>月相日历</strong><small>盈亏变化 · 月相时刻</small></span>
+            </a>
+            <a href="#explore" class="explore-link">
+                <svg viewBox="0 0 60 60" aria-hidden="true">
+                    <rect x="5" y="13" width="28" height="40" rx="4" transform="rotate(-16 19 33)"/>
+                    <g transform="rotate(11 35 30)"><rect x="18" y="6" width="34" height="47" rx="4" fill="#222353"/>
+                        <path d="M35 14Q36 28 47 29Q36 30 35 44Q34 30 23 29Q34 28 35 14Z" fill="#f5d49866"/>
+                        <circle cx="35" cy="29" r="9" stroke-dasharray="1 3"/>
+                    </g>
+                </svg>
+                <span><strong>趣味探索</strong><small>抽卡 · 性格 · 答题</small></span>
+            </a>
+        </nav>
         <section id="home-dashboard" class="home-dashboard" aria-labelledby="home-dashboard-title" hidden>
             <div class="home-dashboard-heading">
-                <div>
-                    <p class="muted" id="home-greeting"></p>
-                    <h2 id="home-dashboard-title">我的今日</h2>
+                <p class="muted" id="home-greeting"></p>
+                <h2 id="home-dashboard-title">我的今日</h2>
+                <p id="home-dashboard-summary" class="home-dashboard-summary"></p>
+                <p id="home-dashboard-advice" class="home-dashboard-advice"></p>
+                <p id="home-dashboard-weather" class="home-dashboard-weather" role="status"></p>
+                <div class="dashboard-links">
+                    <a id="home-dashboard-link" class="button button-outline">查看完整解读 →</a>
+                    <button type="button" class="ai-ask" id="home-ask"><span aria-hidden="true">✦</span> 问问小卜</button>
                 </div>
-                <a id="home-dashboard-link" class="button button-outline">查看完整解读 →</a>
             </div>
-            <p id="home-dashboard-summary" class="home-dashboard-summary"></p>
-            <p id="home-dashboard-advice" class="home-dashboard-advice"></p>
-            <p id="home-dashboard-weather" class="home-dashboard-weather" role="status"></p>
             <div id="home-dashboard-highlights"></div>
         </section>
 
         <section id="sign-picker" class="reading" aria-labelledby="sign-title">
-            <div class="section-heading"><h2 id="sign-title">十二星座</h2><a id="recent-sign" class="text-button" hidden></a></div>
-            <p class="zodiac-picker-hint">点击星座，查看星座介绍、运势和配对。</p>
+            <div class="section-heading">
+                <h2 id="sign-title"><svg class="icon" aria-hidden="true" viewBox="0 0 28 28"><path d="M12 2Q13 13 23 14Q13 15 12 26Q11 15 1 14Q11 13 12 2ZM23 2v7m-3.5-3.5h7M23 19v5m-2.5-2.5h5"/></svg>十二星座</h2>
+                <a id="recent-sign" class="text-button" hidden></a>
+                <div class="sign-filters" role="group" aria-label="按星座元素筛选">
+                    <button type="button" data-theme="all" aria-pressed="true">全部</button>
+                    <button type="button" data-theme="fire" aria-pressed="false">
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a8 8 0 0 1-7-12q1 3 3 3C7 7 13 6 12 2q5 3 5 9l2-2c3 5 1 13-7 13Z"/><path d="M10 21q-2-3 3-7 4 5 0 7"/></svg>火象
+                    </button>
+                    <button type="button" data-theme="earth" aria-pressed="false">
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2 19 8-15 5 9 3-5 5 11ZM7 10l3 2 3-2"/></svg>土象
+                    </button>
+                    <button type="button" data-theme="air" aria-pressed="false">
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h8a2.5 2.5 0 1 0-2.5-2.5M2 12h17a3 3 0 1 0-3-3M5 16h8a2.5 2.5 0 1 1-2.5 2.5"/></svg>风象
+                    </button>
+                    <button type="button" data-theme="water" aria-pressed="false">
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c-1 3-7 8-7 13a7 7 0 0 0 14 0c0-5-6-10-7-13ZM9 15q0 2 2 3"/></svg>水象
+                    </button>
+                </div>
+            </div>
             <p id="profile-birth-prompt" class="message" hidden><span></span> <a href="#profile">前往个人资料 →</a></p>
             <nav id="sign-grid" class="sign-grid" aria-label="选择星座"></nav>
+            <nav class="plan-links" aria-label="日常记录">
+                <a href="#history"><span aria-hidden="true">✧</span>一周回顾</a>
+                <button type="button" data-choose-pair><span aria-hidden="true">∞</span>每日双人小任务</button>
+                <button type="button" data-reminders><span aria-hidden="true">◷</span>提醒设置</button>
+            </nav>
         </section>
         <section id="birthday" class="reading birthday-view" aria-labelledby="birthday-title" hidden>
             <div class="section-heading">
@@ -80,8 +160,10 @@
                 <p id="birthday-status" class="message" role="status" hidden></p>
             </form>
             <section id="birthday-result" class="panel birthday-result" aria-labelledby="birthday-sign" hidden>
+                <img id="birthday-art" width="84" height="84" alt="">
                 <div><p class="muted">你的星座</p><h3 id="birthday-sign" tabindex="-1"></h3></div>
                 <a id="birthday-daily" class="button button-outline">查看星座详情与运势</a>
+                <a id="birthday-chart" class="text-button" href="#chart">用这个生日排星盘 →</a>
             </section>
         </section>
         <section id="zodiac-guide" class="reading zodiac-guide" aria-labelledby="zodiac-guide-title" hidden>
@@ -96,7 +178,7 @@
                     <p id="zodiac-guide-english" class="zodiac-english"></p>
                     <h2 id="zodiac-guide-title" tabindex="-1"></h2>
                     <p id="zodiac-guide-dates" class="zodiac-dates"></p>
-                    <button type="button" class="button button-gold" id="zodiac-guide-play"><span aria-hidden="true">▶</span> 播放星座音乐</button>
+                    <button type="button" class="button button-primary" id="zodiac-guide-play"><span aria-hidden="true">▶</span> 播放星座音乐</button>
                 </div>
                 <div class="zodiac-emblem" aria-hidden="true"><span id="zodiac-guide-glyph"></span></div>
                 <button type="button" class="zodiac-motion" id="zodiac-motion">暂停动效</button>
@@ -225,6 +307,7 @@
                     <input id="daily-url" aria-label="可复制的分享链接" readonly hidden>
                     <button id="daily-retry" class="text-button" type="button" hidden>重新加载</button>
                     <div id="fortune-weather" class="weather-snapshot" hidden></div>
+                    <button id="reading-ask" class="ai-ask" type="button" hidden><span aria-hidden="true">✦</span> 追问这份解读</button>
                     <section id="today" aria-labelledby="today-title" hidden>
                         <div class="today-heading">
                             <div>
@@ -289,7 +372,23 @@
             <div class="compatibility-results" aria-live="polite">
                 <section id="compatibility-comparison" aria-labelledby="compatibility-comparison-title" hidden>
                     <h2 id="compatibility-comparison-title" tabindex="-1">指定配对</h2>
+                    <article id="pair-task" class="panel space-panel" aria-labelledby="task-title" hidden>
+                        <div class="task-art" aria-hidden="true"><i></i><i></i></div>
+                        <div class="task-meta"><span class="plan-label">每日双人小任务</span><span id="task-detail"></span></div>
+                        <h3 id="task-title"></h3><p id="task-action"></p>
+                        <div class="task-progress"><div id="task-trail" aria-hidden="true"></div><span id="task-count"></span></div>
+                        <div class="plan-actions">
+                            <button type="button" class="button button-primary" id="task-done">标记完成</button>
+                            <button type="button" class="button button-outline" id="task-invite">邀请对方 ↗</button>
+                            <button type="button" class="text-button" data-reminders>设置提醒</button>
+                            <button type="button" class="text-button" id="task-today" hidden>回到今天</button>
+                        </div>
+                        <p id="task-status" class="muted" role="status"></p>
+                    </article>
                     <div id="compatibility-comparison-result"></div>
+                    <button type="button" id="pair-ask" class="ai-ask">
+                        <span class="ai-orb" aria-hidden="true"></span>小卜 · 帮我开口 <span aria-hidden="true">↗</span>
+                    </button>
                     <div class="book-row">
                         <button class="button button-primary" id="pair-share">分享配对</button>
                         <button class="button button-outline" id="pair-poster">保存海报</button>
@@ -309,6 +408,7 @@
     <section class="view profile-view" id="profile" aria-labelledby="profile-title" hidden>
         <div class="profile-header">
             <div><p class="section-detail"><span aria-hidden="true">◇</span> 我的账户</p><h1 id="profile-title">个人资料</h1></div>
+            <button type="button" data-reminders class="text-button">提醒设置</button>
             <button type="button" class="button button-outline" id="logout-button" hidden>退出登录</button>
         </div>
         <section id="profile-guest" class="panel guest-panel">
@@ -344,7 +444,43 @@
     <section class="view profile-view" id="history" aria-labelledby="history-title" hidden>
         <div class="profile-header">
             <div><h1 id="history-title">历史记录</h1><p class="muted">按日期查看运势、心情和天气记录。</p></div>
+            <button type="button" data-reminders class="button button-outline">提醒设置</button>
         </div>
+        <section id="week" class="panel space-panel" aria-labelledby="week-title" hidden>
+            <div class="week-heading">
+                <div><h2 id="week-title">一周回顾</h2><p id="week-range" class="muted"></p></div>
+                <div class="week-nav">
+                    <button type="button" id="week-prev" aria-label="前七天">‹</button>
+                    <button type="button" id="week-now">近 7 天</button>
+                    <button type="button" id="week-next" aria-label="后七天">›</button>
+                </div>
+            </div>
+            <div class="week-overview">
+                <div class="week-metrics">
+                    <div class="week-ring"><strong id="week-total"></strong><small>记录天数</small></div>
+                    <div><strong id="week-mood"></strong><small id="week-samples"></small></div>
+                    <div><strong id="week-help"></strong><small>建议有帮助</small></div>
+                </div>
+                <div id="week-days" aria-label="逐日查看日记"></div>
+            </div>
+            <p id="week-prompt"></p>
+            <details id="week-helpful" hidden><summary>回看有帮助的建议</summary><div></div></details>
+            <div class="plan-actions">
+                <button type="button" class="button button-primary" id="week-write">写日记</button>
+                <button type="button" class="ai-ask" id="week-review" hidden>✦ 小卜回顾</button>
+                <button type="button" class="text-button" id="week-share">分享预览 ↗</button>
+            </div>
+            <div id="week-selection" hidden>
+                <h3>选择要回顾的日记</h3>
+                <p class="muted" id="week-consent"></p>
+                <div id="week-notes"></div>
+                <div class="plan-actions">
+                    <button type="button" class="button button-primary" id="week-generate"></button>
+                    <button type="button" class="text-button" id="week-cancel">取消</button>
+                </div>
+            </div>
+            <div id="week-result" aria-live="polite" hidden></div>
+        </section>
         <section id="notebook" class="panel">
             <div class="book-row"><h2>运势日历</h2><select id="calendar-sign" aria-label="日历星座"></select>
                 <button class="text-button" id="prev-month" aria-label="上个月">‹</button>
@@ -353,6 +489,7 @@
                 <button class="text-button" id="calendar-now">今天</button>
             </div>
             <p id="book-status" role="status" class="message" hidden></p>
+            <a href="#moon" id="book-moon" class="text-button">月相日历 →</a>
             <div class="book-layout">
                 <div>
                     <div id="calendar-days"></div>
@@ -364,7 +501,12 @@
                     <div id="trend-chart"></div><small id="trend-summary"></small>
                 </div>
                 <div>
-                    <h3 id="book-day"></h3><p id="book-advice"></p><a id="book-link" class="text-button">查看完整运势 →</a>
+                    <h3 id="book-day" tabindex="-1"></h3><p id="book-advice"></p><a id="book-link" class="text-button">查看完整运势 →</a>
+                    <div id="guest-notes" hidden>
+                        <p class="muted">本机日记仅保存在当前浏览器，不会同步到账号。共享设备上的其他人也能看到。</p>
+                        <button type="button" class="text-button" id="guest-enable">启用本机日记</button>
+                        <button type="button" class="text-button" id="guest-clear" hidden>清除本机日记并停用</button>
+                    </div>
                     <form id="journal-form" hidden>
                         <div class="book-row">
                             <select id="journal-mood" aria-label="心情"><option value="">记录心情</option><option value="1">1 · 低落</option><option value="2">2 · 疲惫</option><option value="3">3 · 平静</option><option value="4">4 · 愉快</option><option value="5">5 · 开心</option></select>
@@ -376,13 +518,13 @@
                         </div>
                         <h3>我的收藏</h3><div id="favorites"></div>
                     </form>
-                    <button class="button button-outline" id="journal-login">登录后写日记和收藏</button>
+                    <button class="button button-outline" id="journal-login">登录使用账号日记</button>
                 </div>
             </div>
         </section>
         <section id="history-guest" class="panel guest-panel">
             <span class="result-icon overall-icon" aria-hidden="true">✧</span>
-            <h2>登录后查看历史记录</h2>
+            <h2>登录后查看天气记录</h2>
             <p>登录后生成的天气联动运势会自动保存。</p>
             <p class="message" id="history-guest-status" role="status" hidden></p>
             <button type="button" class="button button-primary" id="history-login">账号登录 <span aria-hidden="true">→</span></button>
@@ -413,14 +555,19 @@
                 <p class="muted">生日密码和血型分析在浏览器内完成，无需登录。</p>
             </div>
         </div>
+        <nav id="tools-sky-links" class="sky-links" aria-label="星盘、月相与趣味探索"></nav>
         <a href="#weather" class="panel weather-tool">
             <span><strong>天气测算</strong><span class="muted">结合城市天气与生日，或按指定日期查看基础运势。</span></span>
             <span aria-hidden="true">→</span>
         </a>
+        <button type="button" data-choose-pair class="panel weather-tool">
+            <span><strong>每日双人小任务</strong><span class="muted">选择两个星座和关系，邀请对方一起完成今天的事。</span></span>
+            <span aria-hidden="true">→</span>
+        </button>
         <div class="tools-grid">
             <article class="panel tool-card" aria-labelledby="password-title">
                 <header class="panel-heading">
-                    <h2 id="password-title">生日密码</h2>
+                    <h2 id="password-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h.2m3.8 0h.2"/></svg>生日密码</h2>
                     <p>把公历生日的每位数字相加，再把所得数字继续相加，直到剩下 1 至 9。</p>
                 </header>
                 <form class="tool-form" id="password-form" method="post">
@@ -438,7 +585,7 @@
             </article>
             <article class="panel tool-card" aria-labelledby="blood-title">
                 <header class="panel-heading">
-                    <h2 id="blood-title">血型分析</h2>
+                    <h2 id="blood-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c-1 3-7 8-7 13a7 7 0 0 0 14 0c0-5-6-10-7-13ZM9 15q0 2 2 3"/></svg>血型分析</h2>
                     <p>选择已知血型，阅读民间血型文化里的性格描述和相处建议。</p>
                 </header>
                 <form class="tool-form" id="blood-form" method="post">
@@ -463,13 +610,122 @@
         </div>
         <p class="result-note">测算内容供娱乐与自我反思参考。</p>
     </section>
+    <section id="explore-view" class="shell" aria-labelledby="explore-title" hidden>
+        <header class="sky-heading">
+            <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="explore-title">趣味探索</h1></div>
+            <nav aria-label="趣味探索项目">
+                <a href="#explore">每日抽卡</a>
+                <a href="#personality">趣味性格测试</a>
+                <a href="#quiz">星座答题</a>
+            </nav>
+        </header>
+        <p id="explore-status" class="message" role="status" hidden></p>
+        <div id="explore-stage"></div>
+        <p id="explore-note" class="muted"></p>
+    </section>
+    <section id="sky" class="shell" aria-labelledby="sky-title" hidden>
+        <header class="sky-heading">
+            <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="sky-title"></h1></div>
+            <nav aria-label="切换天象工具"><a href="#chart">个人星盘</a><a href="#moon">月相日历</a></nav>
+        </header>
+        <p id="sky-loading" class="message" role="status" hidden></p>
+        <datalist id="sky-zones"></datalist>
+        <section id="chart" hidden>
+            <div class="chart-grid">
+                <form id="chart-form" class="panel space-panel" autocomplete="off">
+                    <div class="sky-row"><h2>出生资料</h2><button class="text-button" type="button" id="chart-reset">清空</button></div>
+                    <div class="sky-row">
+                        <label>公历生日<input id="chart-date" type="date" required min="1900-01-01"></label>
+                        <label>当地出生时间<input id="chart-time" type="time" required></label>
+                    </div>
+                    <div class="sky-row">
+                        <label class="chart-check"><input type="checkbox" id="chart-unknown">出生时间不详</label>
+                        <button id="chart-profile" type="button" class="text-button" hidden>使用我的生日</button>
+                    </div>
+                    <label id="chart-fold-label" hidden>这个时间出现了两次，请选择<select id="chart-fold"></select></label>
+                    <label>出生地<select id="chart-place"><option value="">选择城市或手动填写</option></select></label>
+                    <div id="chart-lookup" hidden>
+                        <div class="sky-row">
+                            <input id="chart-query" aria-label="城市名称" placeholder="输入城市名，先查本机" maxlength="80">
+                            <button type="button" id="chart-search" class="button button-outline">联网搜索</button>
+                        </div>
+                        <p class="muted">点击联网搜索时，只向 Open-Meteo 提交城市名。</p>
+                        <select id="chart-matches" aria-label="城市搜索结果" hidden></select>
+                        <p class="message" id="chart-search-status" role="status" hidden></p>
+                    </div>
+                    <div class="sky-row" id="chart-coords">
+                        <label>纬度 · 北正南负<input type="number" step="any" id="chart-lat" min="-90" max="90" placeholder="31.2304" required></label>
+                        <label>经度 · 东正西负<input type="number" step="any" id="chart-lng" min="-180" max="180" placeholder="121.4737" required></label>
+                    </div>
+                    <label>出生时区<input id="chart-zone" list="sky-zones" placeholder="Asia/Shanghai" required spellcheck="false"></label>
+                    <p id="chart-status" class="message" role="status" hidden></p>
+                    <button type="submit" id="chart-calc" class="button button-primary">绘制我的星盘　✧</button>
+                    <p class="muted">本机排盘，不上传出生资料。时间不详可只填日期和时区。</p>
+                </form>
+                <article id="chart-map" tabindex="-1" aria-labelledby="map-heading" class="panel space-panel">
+                    <div class="sky-row"><h2 id="map-heading"></h2><button id="chart-export" type="button" class="text-button" hidden>保存星盘图 ↓</button></div>
+                    <p class="muted" id="map-caption"></p>
+                    <div id="wheel"></div>
+                    <div id="chart-insight" aria-live="polite"></div>
+                </article>
+            </div>
+            <div id="chart-main" hidden></div>
+            <section id="chart-data" class="panel space-panel" hidden>
+                <div class="sky-row">
+                    <h2>星盘详解</h2>
+                    <div class="sky-pills" role="group" aria-label="切换星盘数据">
+                        <button data-layer="bodies">星体</button><button data-layer="houses">宫位</button><button data-layer="aspects">相位</button>
+                    </div>
+                </div>
+                <div id="chart-list"></div>
+            </section>
+            <details class="sky-guide"><summary>星盘怎么算？</summary>
+                <p>采用地心视黄经、回归黄道与整宫制。黄道自春分点起每 30° 为一座，上升所在星座为第一宫，天顶单独标出。星盘按出生时刻计算，交界日可能与站内按固定公历日期查询的星座不同。</p>
+                <p>符号 ℞ 表示视逆行。合相、六合、刑相、拱相、对冲的容许度依次为 8°、4°、6°、6°、8°。盘面符号会避让相邻星体，指示线指向真实度数。</p>
+                <p>时区按浏览器的历史规则换算。城市坐标取中心附近，可自行修正。出生时间误差、历史时区变更和极区地平线都会影响上升与宫位，接近交界时请保留不确定性。</p>
+            </details>
+        </section>
+        <section id="moon" hidden>
+            <div class="moon-grid">
+                <div class="panel space-panel">
+                    <div class="sky-row moon-controls">
+                        <button type="button" class="text-button" id="moon-prev" aria-label="上个月">‹</button>
+                        <input type="month" id="moon-month" aria-label="月相月份" min="1900-01" max="2100-12">
+                        <button type="button" class="text-button" id="moon-next" aria-label="下个月">›</button>
+                        <button type="button" class="text-button" id="moon-today">今天</button>
+                    </div>
+                    <div id="moon-days" aria-label="逐日月相"></div>
+                    <div class="sky-row moon-zone-line">
+                        <label>当地时区<input list="sky-zones" id="moon-zone" spellcheck="false"></label>
+                        <button id="moon-apply" class="button button-outline">切换</button>
+                    </div>
+                    <p id="moon-status" role="status" class="message" hidden></p>
+                </div>
+                <article class="panel space-panel" id="moon-detail" tabindex="-1" aria-live="polite">
+                    <div class="sky-row moon-step">
+                        <button type="button" class="text-button" id="moon-earlier" aria-label="前一天">‹</button>
+                        <p id="moon-date"></p>
+                        <button type="button" class="text-button" id="moon-later" aria-label="后一天">›</button>
+                    </div>
+                    <div id="moon-orbit"></div>
+                    <h2 id="moon-phase"></h2><p id="moon-moment"></p>
+                    <div id="moon-facts"></div>
+                    <p id="moon-upcoming"></p>
+                    <button class="button button-outline" id="moon-journal">查看这一天的日记 →</button>
+                    <button type="button" class="text-button" id="moon-back">返回月历 ↑</button>
+                </article>
+            </div>
+            <div class="panel space-panel moon-milestones"><h2>本月关键月相</h2><div id="moon-events"></div></div>
+            <p class="muted">图示按当地中午的月面照明比例绘制，右侧亮表示渐盈。月龄从上一次新月起算。关键月相按当地发生日期标注，时刻为估算值。</p>
+        </section>
+        <p class="sky-credit">本机星历 <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a>　·　城市数据节选自 <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）　·　星座解读仅供娱乐与自我反思</p>
+    </section>
     <noscript><p class="message" data-kind="error">请启用 JavaScript 后再测算或登录。</p></noscript>
 </main>
-<aside class="music-player" id="music-player" aria-label="星座音乐" data-theme="fire">
+<aside class="music-player" id="music-player" aria-label="星座音乐" data-theme="fire" hidden>
     <header class="music-header">
         <h2>星座音乐</h2>
-        <button type="button" id="music-expand" class="music-expand" aria-controls="music-details"
-                aria-expanded="false" aria-label="展开播放器">⌃</button>
+        <button type="button" id="music-close" aria-label="收起播放器">×</button>
     </header>
     <div class="music-art" aria-hidden="true">
         <span class="music-ring"></span>
@@ -482,9 +738,13 @@
         <p id="music-caption"></p>
     </div>
     <div class="music-controls">
-        <button type="button" id="music-prev" class="music-skip" aria-label="上一首"><span aria-hidden="true">Ⅰ◂</span></button>
+        <button type="button" id="music-prev" class="music-skip" aria-label="上一首">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg>
+        </button>
         <button type="button" id="music-play" class="music-play" aria-label="播放"><span aria-hidden="true">▶</span></button>
-        <button type="button" id="music-next" class="music-skip" aria-label="下一首"><span aria-hidden="true">▸Ⅰ</span></button>
+        <button type="button" id="music-next" class="music-skip" aria-label="下一首">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg>
+        </button>
     </div>
     <div id="music-details" class="music-details">
         <div class="music-progress">
@@ -505,6 +765,112 @@
 <footer class="site-footer">
     <div class="shell footer-inner"><span class="footer-brand"><span aria-hidden="true">✦</span> 卜运居</span><span>运势内容供娱乐与自我反思参考。</span></div>
 </footer>
+
+<dialog id="pair-picker" class="plan-dialog" aria-labelledby="picker-title">
+    <form id="picker-form" class="dialog-inner stack">
+        <button class="close-button" type="button" aria-label="关闭选择">×</button>
+        <h2 id="picker-title">每日双人小任务</h2>
+        <label>我的星座<select id="picker-own" required></select></label>
+        <label>对方星座<select id="picker-other" required></select></label>
+        <label>我们的关系<select id="picker-relation"></select></label>
+        <button class="button button-primary">查看今日任务 →</button>
+    </form>
+</dialog>
+<dialog id="share-preview" class="plan-dialog" aria-labelledby="share-title">
+    <div class="dialog-inner">
+        <button class="close-button" type="button" aria-label="关闭预览">×</button>
+        <h2 id="share-title">分享预览</h2>
+        <p class="muted" id="share-scope"></p>
+        <textarea id="share-text" aria-label="分享内容" rows="7" maxlength="2000"></textarea>
+        <div class="plan-actions">
+            <button class="button button-primary" type="button" id="share-copy">复制内容</button>
+            <button class="button button-outline" type="button" id="share-send">系统分享</button>
+        </div>
+        <p class="muted" id="share-status" role="status"></p>
+    </div>
+</dialog>
+<dialog id="reminders" class="plan-dialog" aria-labelledby="reminders-title">
+    <form id="reminder-form" class="dialog-inner">
+        <button class="close-button" type="button" aria-label="关闭提醒设置">×</button>
+        <h2 id="reminders-title">提醒设置</h2>
+        <p class="muted" id="reminder-zone"></p>
+        <div id="reminder-list"></div>
+        <label class="notice-opt"><input type="checkbox" id="reminder-notify"> 同时使用浏览器通知</label>
+        <p class="muted">站内提醒和浏览器通知需要网页保持打开。关闭网页后，可将提醒导入系统日历。</p>
+        <div class="plan-actions">
+            <button class="button button-primary">保存设置</button>
+            <button class="button button-outline" type="button" id="reminder-export">导出日历</button>
+            <button class="text-button" type="button" id="reminder-off">全部关闭</button>
+        </div>
+        <p class="muted" id="reminder-status" role="status"></p>
+    </form>
+</dialog>
+<aside id="reminder-toast" role="status" hidden>
+    <button class="close-button" type="button" aria-label="忽略本次提醒">×</button>
+    <strong></strong><p></p>
+    <div class="plan-actions">
+        <button type="button" class="button button-primary" id="reminder-go">去看看</button>
+        <button type="button" class="text-button" id="reminder-later">10 分钟后提醒</button>
+    </div>
+</aside>
+<dialog id="assistant" aria-labelledby="assistant-title">
+    <div class="ai-layout">
+        <header class="ai-heading">
+            <span class="ai-orb" aria-hidden="true"></span>
+            <h2 id="assistant-title">小卜 AI</h2>
+            <span id="ai-mode" class="badge">内置解读</span>
+            <button type="button" id="ai-reset" title="清空对话" aria-label="清空对话">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>
+            </button>
+            <button type="button" id="ai-close" aria-label="关闭小卜" autofocus>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+        </header>
+        <div class="ai-settings">
+            <div class="ai-tabs" role="group" aria-label="对话场景">
+                <button type="button" data-scene="fortune" aria-pressed="true">星座顾问</button>
+                <button type="button" data-scene="pair" aria-pressed="false">关系分析</button>
+            </div>
+            <div class="ai-fields">
+                <select id="ai-sign" aria-label="我的星座"></select>
+                <select id="ai-topic" aria-label="解读主题"></select>
+                <select id="ai-other" aria-label="对方星座" hidden></select>
+                <select id="ai-relation" aria-label="关系类型" hidden></select>
+                <select id="ai-tone" aria-label="回答风格">
+                    <option value="gentle">温柔陪伴</option><option value="direct">理性分析</option><option value="fun">轻松幽默</option>
+                </select>
+            </div>
+            <div class="ai-scope">
+                <span id="ai-context"></span>
+                <details id="ai-extras" hidden>
+                    <summary>带入资料</summary>
+                    <label hidden><input type="checkbox" id="ai-weather"><span></span></label>
+                    <label hidden><input type="checkbox" id="ai-background"><span></span></label>
+                </details>
+            </div>
+        </div>
+        <div class="ai-scroll" id="ai-scroll">
+            <div id="ai-welcome">
+                <div class="ai-planet" aria-hidden="true"><span class="ai-orb"></span></div>
+                <h3 id="ai-greeting"></h3>
+                <p id="ai-intro"></p>
+            </div>
+            <div id="ai-messages" role="log" aria-label="当前对话" aria-live="polite"></div>
+            <div id="ai-prompts"></div>
+        </div>
+        <form class="ai-composer" id="ai-form">
+            <p id="ai-status" class="message" role="status" hidden></p>
+            <div class="ai-input">
+                <textarea id="ai-question" rows="2" maxlength="500" placeholder="写下你想问的事…" aria-label="给小卜提问" required></textarea>
+                <button type="submit" id="ai-send" aria-label="发送问题">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+                </button>
+                <button type="button" id="ai-stop" aria-label="停止回答" hidden>■</button>
+            </div>
+            <small id="ai-notice"></small>
+        </form>
+    </div>
+</dialog>
 
 <dialog id="login-dialog" aria-labelledby="login-title">
     <div class="dialog-inner">

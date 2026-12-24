@@ -173,6 +173,24 @@ public class DailyFortuneEndpointTest {
         assertEquals(HttpStatus.OK, http.getForEntity("/assets/app.js", String.class).getStatusCode());
         assertEquals(HttpStatus.OK, http.getForEntity("/assets/zodiac-data.js", String.class).getStatusCode());
         assertEquals(HttpStatus.OK, http.getForEntity("/assets/celestial-landscape.webp", byte[].class).getStatusCode());
+        assertTrue(html.contains("./assets/orbit.webp"));
+        assertEquals(HttpStatus.OK, http.getForEntity("/assets/orbit.webp", byte[].class).getStatusCode());
+        assertEquals(HttpStatus.OK, http.getForEntity("/assets/star.svg", byte[].class).getStatusCode());
+        assertEquals(HttpStatus.OK, http.getForEntity("/assets/stars.svg", byte[].class).getStatusCode());
+        assertTrue(html.contains("id=\"assistant-open\""));
+        assertEquals(HttpStatus.OK, http.getForEntity("/assets/assistant.js", String.class).getStatusCode());
+        assertEquals(HttpStatus.OK, http.getForEntity("/assets/assistant.css", String.class).getStatusCode());
+    }
+
+    @Test
+    public void guestsCanAskWithoutSendingAnythingToAModel() {
+        JsonNode settings = http.getForObject(AssistantController.PATH, JsonNode.class);
+        assertTrue(settings.path("configured").isBoolean());
+        assertEquals(1, settings.size());
+        JsonNode answer = http.postForObject(AssistantController.PATH,
+                java.util.Collections.singletonMap("question", "只有半小时怎么办？"), JsonNode.class);
+        assertEquals("builtin", answer.path("source").asText());
+        assertTrue(answer.path("answer").asText().contains("20 分钟"));
     }
 
     @Test

@@ -7,7 +7,7 @@ function element(tag, text, className) {
     return node;
 }
 
-export function renderHighlights(container, reading, compact = false) {
+export function renderHighlights(container, reading, compact = false, assistant = null) {
     container.replaceChildren();
     const info = reading?.highlights;
     container.hidden = !info;
@@ -20,7 +20,13 @@ export function renderHighlights(container, reading, compact = false) {
     for (const [key, label] of [['love', '爱情'], ['career', '事业'], ['finance', '财富'],
         ['relationships', '人际'], ['health', '健康']]) {
         const score = info.scores[key];
-        const cell = element('div', '');
+        const cell = element(assistant ? 'button' : 'div', '');
+        if (assistant) {
+            cell.type = 'button';
+            cell.dataset.topic = key;
+            cell.setAttribute('aria-expanded', 'false');
+            cell.setAttribute('aria-label', `${label} ${score} 分，查看解读`);
+        }
         const bar = element('div', '', 'score-line');
         bar.style.setProperty('--score', score + '%');
         cell.append(element('span', label), element('b', score), bar);
@@ -35,7 +41,9 @@ export function renderHighlights(container, reading, compact = false) {
         pair.append(element('dt', label), element('dd', info[key]));
         luck.append(pair);
     }
-    group.append(scores, hints, luck);
+    group.append(scores);
+    if (assistant) group.append(assistant.themes(scores, reading));
+    group.append(hints, luck);
     if (reading.personal) {
         const personal = element('div', '', 'personal-tips');
         for (const [key, label] of [['work', '工作与学习'], ['leisure', '闲暇时光']]) {
@@ -53,11 +61,12 @@ export function renderHighlights(container, reading, compact = false) {
     container.append(group);
 }
 
-export function setupToday({ byId, api, todayIn, getProfile, getToken, citySearch, onCityChange }) {
+export function setupToday({ byId, api, todayIn, assistant, getProfile, getToken, citySearch, onCityChange }) {
     const panel = byId('today');
     const buttons = panel.querySelectorAll('[data-focus]');
     let preview;
     let current;
+    let snapshot;
     let base;
     let homeRequest;
     let prefs = {};
@@ -119,7 +128,8 @@ export function setupToday({ byId, api, todayIn, getProfile, getToken, citySearc
         brief.hidden = false;
         brief.replaceChildren(element('strong', `我的今日 · ${reading.highlights.keyword}  ${reading.highlights.scores.overall} 分`),
             element('span', reading[focus].advice));
-        renderHighlights(byId('today-highlights'), current, true);
+        assistant.track(reading, focus, snapshot);
+        renderHighlights(byId('today-highlights'), current, true, assistant);
     }
 
     for (const button of buttons) {
@@ -136,6 +146,7 @@ export function setupToday({ byId, api, todayIn, getProfile, getToken, citySearc
         byId('today-brief').hidden = true;
         base = null;
         current = null;
+        snapshot = null;
         byId('today-highlights').replaceChildren();
         byId('today-greeting').textContent = '';
         byId('today-forecast').textContent = '';
@@ -167,8 +178,10 @@ export function setupToday({ byId, api, todayIn, getProfile, getToken, citySearc
             byId('home-dashboard-title').textContent = `今日关键词 · ${daily.highlights.keyword}`;
             byId('home-dashboard-summary').textContent = daily.overall.summary;
             byId('home-dashboard-advice').textContent = daily.overall.advice;
+            byId('home-dashboard-advice').hidden = !prefs.focus || prefs.focus === 'overall';
             byId('home-dashboard-link').href = href;
-            renderHighlights(byId('home-dashboard-highlights'), daily);
+            assistant.track(daily, prefs.focus || 'overall');
+            renderHighlights(byId('home-dashboard-highlights'), daily, true, assistant);
             byId('home-dashboard-weather').textContent = prefs.city
                 ? `正在获取${prefs.city.name}天气…` : '添加常用城市后，可在首页查看当地天气建议。';
             dashboard.hidden = false;
@@ -176,7 +189,7 @@ export function setupToday({ byId, api, todayIn, getProfile, getToken, citySearc
             description.hidden = true;
             link.hidden = false;
             link.href = href;
-            link.replaceChildren(element('strong', `${daily.highlights.keyword} · 综合 ${daily.highlights.scores.overall} 分 →`),
+            link.replaceChildren(element('strong', `综合指数 ${daily.highlights.scores.overall} 分 →`),
                 element('span', daily[prefs.focus || 'overall'].advice));
             if (!prefs.city) return;
             const weather = await api('fortunes/weather', {
@@ -186,10 +199,11 @@ export function setupToday({ byId, api, todayIn, getProfile, getToken, citySearc
             if (request.signal.aborted || weather.reading.date !== daily.date) return;
             const temp = value => value == null ? '—' : Math.round(value) + '°';
             byId('home-dashboard-weather').textContent = `${weather.location.name} · ${weather.weather.condition} · `
-                + `${temp(weather.weather.minTempC)} 至 ${temp(weather.weather.maxTempC)}。${weather.reading.overall.advice}`;
+                + `${temp(weather.weather.minTempC)} 至 ${temp(weather.weather.maxTempC)}`;
             byId('home-dashboard-summary').textContent = weather.reading.overall.summary;
             byId('home-dashboard-advice').textContent = weather.reading.overall.advice;
-            renderHighlights(byId('home-dashboard-highlights'), weather.reading);
+            assistant.track(weather.reading, prefs.focus || 'overall', weather);
+            renderHighlights(byId('home-dashboard-highlights'), weather.reading, true, assistant);
             link.querySelector('span').textContent = weather.location.name + ' · ' + weather.weather.condition
                 + '　' + weather.reading[prefs.focus || 'overall'].advice;
         } catch {
@@ -246,6 +260,7 @@ export function setupToday({ byId, api, todayIn, getProfile, getToken, citySearc
             const places = element('a', 'GeoNames');
             places.href = 'https://www.geonames.org/';
             forecast.append('  ', source, ' · ', places);
+            snapshot = result;
             display(result.reading);
         } catch {
             if (!controller.signal.aborted) forecast.textContent = city.name + '天气暂不可用，已显示基础运势。';

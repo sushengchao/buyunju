@@ -47,6 +47,7 @@ export function setupCompatibility(options) {
     for (const [code, name] of signs) other.add(new Option(name, code));
 
     function reset() {
+        options.tasks.clear();
         byId('pair-url').hidden = true;
         pending?.abort();
         pending = null;
@@ -82,6 +83,13 @@ export function setupCompatibility(options) {
                 byId('compatibility-comparison-result').replaceChildren(matchCard(result.comparison,
                     `${result.zodiacName} × ${result.comparison.zodiacName}`));
                 tools.display(result, params);
+                const invite = new URLSearchParams(location.hash.split('?')[1]);
+                options.tasks.show(result.zodiacSign, result.comparison.zodiacSign, params.get('relation'), result.relationship,
+                    invite.get('with') === params.get('with') && invite.get('relation') === params.get('relation')
+                        ? invite.get('task') : null);
+                byId('pair-ask').onclick = () => options.assistant.open({
+                    sign: result.zodiacSign, with: result.comparison.zodiacSign, relation: params.get('relation')
+                });
                 byId('compatibility-comparison').hidden = false;
             }
             byId('compatibility-note').textContent = result.note;
@@ -110,7 +118,10 @@ export function setupCompatibility(options) {
     });
 
     return {
-        refresh: () => tools.refresh(currentSign),
+        refresh() {
+            tools.refresh(currentSign);
+            options.tasks.refresh();
+        },
         show(sign) {
             const query = new URLSearchParams(location.hash.split('?')[1]);
             const shared = sign && signs.has(query.get('with'));

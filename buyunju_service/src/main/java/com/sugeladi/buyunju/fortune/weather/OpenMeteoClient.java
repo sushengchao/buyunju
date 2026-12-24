@@ -136,8 +136,8 @@ public class OpenMeteoClient {
         public final String county;
         public final String country;
         public final String timezone;
-        private final double latitude;
-        private final double longitude;
+        final double latitude;
+        final double longitude;
 
         private Location(JsonNode data) {
             id = data.path("id").asLong();

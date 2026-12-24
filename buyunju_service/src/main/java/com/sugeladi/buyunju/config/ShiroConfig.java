@@ -3,6 +3,7 @@ package com.sugeladi.buyunju.config;
 import com.sugeladi.buyunju.auth.ApiTokenFilter;
 import com.sugeladi.buyunju.auth.AuthController;
 import com.sugeladi.buyunju.fortune.DailyFortuneController;
+import com.sugeladi.buyunju.fortune.AssistantController;
 import com.sugeladi.buyunju.fortune.ZodiacCompatibilityController;
 import com.sugeladi.buyunju.fortune.weather.FortuneHistoryController;
 import com.sugeladi.buyunju.fortune.weather.FortuneWeatherController;
@@ -38,6 +39,8 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/system/logout", "anon");
         filterChainDefinitionMap.put("/", "anon");
         filterChainDefinitionMap.put("/assets/**", "anon");
+        filterChainDefinitionMap.put(AssistantController.PATH, "anon");
+        filterChainDefinitionMap.put(AssistantController.PATH + "/", "anon");
         filterChainDefinitionMap.put(AuthController.LOGIN_PATH, "anon");
         filterChainDefinitionMap.put(AuthController.LOGIN_PATH + "/", "anon");
         filterChainDefinitionMap.put(AuthController.CAPTCHA_PATH, "anon");
@@ -59,6 +62,7 @@ public class ShiroConfig {
         filterChainDefinitionMap.put(FortuneWeatherController.WEATHER_PATH, "anon");
         filterChainDefinitionMap.put(FortuneWeatherController.WEATHER_PATH + "/", "anon");
         filterChainDefinitionMap.put("/api/v1/me/journal/**", "noSessionCreation,apiToken");
+        filterChainDefinitionMap.put("/api/v1/me/pair-tasks/**", "noSessionCreation,apiToken");
         filterChainDefinitionMap.put("/api/v1/me/contacts/**", "noSessionCreation,apiToken");
         filterChainDefinitionMap.put(FortuneHistoryController.PATH, "noSessionCreation,apiToken");
         filterChainDefinitionMap.put(FortuneHistoryController.PATH + "/**", "noSessionCreation,apiToken");
