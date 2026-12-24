@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="./assets/plans.css">
     <link rel="stylesheet" href="./assets/sky.css">
     <link rel="stylesheet" href="./assets/explore.css">
+    <link rel="stylesheet" href="./assets/learning.css">
     <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
@@ -143,6 +144,8 @@
             <nav id="sign-grid" class="sign-grid" aria-label="选择星座"></nav>
             <nav class="plan-links" aria-label="日常记录">
                 <a href="#history"><span aria-hidden="true">✧</span>一周回顾</a>
+                <a href="#annual"><span aria-hidden="true">◈</span>年度回顾</a>
+                <a href="#tarot"><span aria-hidden="true">♢</span>塔罗学习</a>
                 <button type="button" data-choose-pair><span aria-hidden="true">∞</span>每日双人小任务</button>
                 <button type="button" data-reminders><span aria-hidden="true">◷</span>提醒设置</button>
             </nav>
@@ -444,7 +447,10 @@
     <section class="view profile-view" id="history" aria-labelledby="history-title" hidden>
         <div class="profile-header">
             <div><h1 id="history-title">历史记录</h1><p class="muted">按日期查看运势、心情和天气记录。</p></div>
-            <button type="button" data-reminders class="button button-outline">提醒设置</button>
+            <div class="review-links">
+                <a href="#annual" class="button button-primary">年度回顾 ↗</a>
+                <button type="button" data-reminders class="button button-outline">提醒设置</button>
+            </div>
         </div>
         <section id="week" class="panel space-panel" aria-labelledby="week-title" hidden>
             <div class="week-heading">
@@ -556,6 +562,10 @@
             </div>
         </div>
         <nav id="tools-sky-links" class="sky-links" aria-label="星盘、月相与趣味探索"></nav>
+        <nav class="study-links" aria-label="学习与回顾">
+            <a href="#tarot"><span aria-hidden="true">♢</span>塔罗学习<small>78 张牌 · 牌义练习</small></a>
+            <a href="#annual"><span aria-hidden="true">◈</span>年度回顾<small>日记 · 心情轨迹</small></a>
+        </nav>
         <a href="#weather" class="panel weather-tool">
             <span><strong>天气测算</strong><span class="muted">结合城市天气与生日，或按指定日期查看基础运势。</span></span>
             <span aria-hidden="true">→</span>
@@ -610,6 +620,23 @@
         </div>
         <p class="result-note">测算内容供娱乐与自我反思参考。</p>
     </section>
+    <section id="annual" class="shell" aria-labelledby="annual-title" hidden>
+        <header class="sky-heading">
+            <div><a href="#history" class="text-button">← 历史记录</a><h1 id="annual-title">年度回顾</h1></div>
+            <div class="review-links">
+                <div class="year-picker">
+                    <button id="annual-prev" aria-label="上一年">‹</button>
+                    <input id="annual-year" type="number" min="1000" aria-label="回顾年份" inputmode="numeric">
+                    <button id="annual-next" aria-label="下一年">›</button>
+                </div>
+                <select id="annual-sign" aria-label="回顾星座"><option value="">全部星座</option></select>
+                <button class="text-button" id="annual-current">今年</button>
+            </div>
+        </header>
+        <p id="annual-status" class="message" role="status" hidden></p>
+        <div id="annual-body"></div>
+        <p class="muted review-credit">按已保存的记录统计。同一天多个星座合计一天，单独收藏不计为记录。心情均值仅使用实填的 1 至 5 分，不补算空白日期。</p>
+    </section>
     <section id="explore-view" class="shell" aria-labelledby="explore-title" hidden>
         <header class="sky-heading">
             <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="explore-title">趣味探索</h1></div>
@@ -617,6 +644,7 @@
                 <a href="#explore">每日抽卡</a>
                 <a href="#personality">趣味性格测试</a>
                 <a href="#quiz">星座答题</a>
+                <a href="#tarot">塔罗学习</a>
             </nav>
         </header>
         <p id="explore-status" class="message" role="status" hidden></p>

@@ -4,7 +4,7 @@ import { dailyHash } from './daily.js';
 import { setupWeekly, shift } from './weekly.js';
 
 const guestKey = 'buyunju.journal.guest';
-function guestEntries() {
+export function guestEntries() {
     const rows = JSON.parse(localStorage.getItem(guestKey));
     if (rows === null) return null;
     if (!Array.isArray(rows)) throw new Error('无法读取本机日记。');
@@ -253,9 +253,10 @@ export function setupNotebook(options) {
         location.hash = 'history';
     };
     return {
-        openDay(day, timezone) {
+        openDay(day, timezone, pickedSign = sign, edit = false) {
             target = new URLSearchParams({ date: day, timezone });
-            if (sign) target.set('sign', sign);
+            if (pickedSign) target.set('sign', pickedSign);
+            if (edit) target.set('edit', '1');
             reminderTarget = null;
             location.hash = 'history';
         },
@@ -288,8 +289,9 @@ export function setupNotebook(options) {
             const edit = reminderTarget;
             reminderTarget = null;
             const day = edit != null ? todayIn(zone) : target?.get('date') || (picked === sign && date) || todayIn(zone);
+            const focus = target?.get('edit') === '1' ? true : edit;
             target = null;
-            if (await select(day, picked) && edit != null && location.hash === '#history') focusEntry(edit);
+            if (await select(day, picked) && focus != null && location.hash === '#history') focusEntry(focus);
         }
     };
 }

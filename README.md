@@ -5,6 +5,24 @@
 
 从 IDE 运行 `com.sugeladi.buyunju.Application` 后，访问 `http://localhost:8080/`。前端由 Spring Boot 同源提供，支持桌面和手机浏览器。游客可直接测算，登录后可编辑个人资料或在测算时使用已保存的生日。验证码登录和资料保存使用下方的 MySQL 与密钥配置。
 
+## 塔罗学习与年度回顾
+
+首页和「免费测算」都提供两个入口。沿用现有日记表，无需新增数据库表或模型配置。
+
+### [塔罗学习](http://localhost:8080/#tarot)
+
+从「趣味探索」也可以进入牌库。按牌组、关键词和学习状态筛选，查看原创图示，切换正位和逆位，结合问题练习解读。每轮从筛选结果中随机选取最多 5 张牌。答错的牌会进入错题列表，再次答对后自动移出。已学状态由用户手动标记。
+
+牌组结构参考 [V&A 的塔罗牌史](https://www.vam.ac.uk/articles/tarot-cards/) 和 [大都会艺术博物馆的塔罗牌介绍](https://www.metmuseum.org/perspectives/tarot-2)，包含 22 张大阿尔卡那和 4 组各 14 张小阿尔卡那。图示和练习文案为本站编写，供文化学习与自我观察。
+
+上次学习的牌、已学、收藏与错题保存在当前站点的 `localStorage`（`buyunju.tarot.v1`），同一浏览器的账号与游客共用。存储不可用时，只在当前页面保留进度。
+
+### [年度回顾](http://localhost:8080/#annual)
+
+也可从「历史记录」进入。切换年份、星座和每月图表，点击日期打开对应星座的日记。记录天数按日期去重，日记、心情或建议反馈任一项有内容即算一天。单独的收藏只计入收藏数。心情均值按实际评分次数计算。当前年统计到所选时区的今天。分享预览只包含年份和汇总数字，用户可先编辑再分享。
+
+游客使用启用本机日记后保存的数据。登录后通过 `GET /api/v1/me/journal/annual?year=2024` 读取当前账号的年度数据。接口复用日记登录凭证，按年份返回日期、星座、心情、建议反馈、收藏及是否有正文的标记，不传输日记正文。游客和账号记录分别汇总。
+
 ## V2.2 月相日历、日月升与个人星盘
 
 从首页或「免费测算」打开 [月相日历](http://localhost:8080/#moon) 和 [个人星盘](http://localhost:8080/#chart)。无需登录、模型密钥或新增数据库表。
@@ -60,10 +78,10 @@
 
 需要关闭网页后继续提醒时，点击「导出日历」下载已勾选项目的 `.ics` 文件并导入设备日历，检查系统日历的提醒权限。导入后的日程独立存在，后续修改或关闭站内提醒不会改动它们。
 
-前端逻辑测试使用 Node.js 22.12+。以下命令覆盖周报、提醒、星盘、趣味探索、城市搜索和月历缓存。后端接口测试使用 `mvn test`。
+前端逻辑测试使用 Node.js 22.12+。以下命令覆盖周报、年报、提醒、星盘、趣味探索、塔罗学习、城市搜索和月历缓存。后端接口测试使用 `mvn test`。
 
 ```shell
-node --test buyunju_start/src/test/web/astro.test.mjs buyunju_start/src/test/web/plans.test.mjs buyunju_start/src/test/web/explore.test.mjs buyunju_start/src/test/web/lookup.test.mjs
+node --test buyunju_start/src/test/web/astro.test.mjs buyunju_start/src/test/web/plans.test.mjs buyunju_start/src/test/web/explore.test.mjs buyunju_start/src/test/web/lookup.test.mjs buyunju_start/src/test/web/learning.test.mjs
 ```
 
 ## V2.0 小卜 AI 与主题解读

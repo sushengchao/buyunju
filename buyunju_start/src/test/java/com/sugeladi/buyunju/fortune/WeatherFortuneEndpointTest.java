@@ -238,6 +238,39 @@ public class WeatherFortuneEndpointTest {
     }
 
     @Test
+    public void annualReviewScopesTheYearAndNeverReturnsNoteText() {
+        String path = "/api/v1/me/journal";
+        String year = path + "/annual?year=";
+        assertEquals(HttpStatus.UNAUTHORIZED, http.getForEntity(year + "2024", JsonNode.class).getStatusCode());
+        for (String invalid : new String[]{"99", "2024-12", "10000"}) {
+            assertEquals(HttpStatus.BAD_REQUEST, history(year + invalid, HttpMethod.GET, "reader").getStatusCode());
+        }
+        putMine(path + "/LEO/2023-12-31", "{\"note\":\"previous year\"}");
+        putMine(path + "/LEO/2024-01-01", "{\"note\":\"private text\",\"mood\":4,\"helpful\":false}");
+        putMine(path + "/ARIES/2024-02-29", "{\"favorite\":true}");
+        putMine(path + "/LEO/2024-02-29", "{\"note\":\"   \",\"helpful\":true}");
+        putMine(path + "/LEO/2024-12-31", "{\"mood\":2}");
+        putMine(path + "/LEO/2025-01-01", "{\"mood\":1}");
+        ResponseEntity<JsonNode> response = history(year + "2024", HttpMethod.GET, "reader");
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("no-store", response.getHeaders().getCacheControl());
+        JsonNode rows = response.getBody();
+        assertEquals(4, rows.size());
+        assertEquals("2024-01-01", rows.at("/0/date").asText());
+        assertTrue(rows.at("/0/hasNote").asBoolean());
+        assertTrue(rows.at("/0/helpful").isBoolean());
+        assertFalse(rows.at("/0/helpful").asBoolean());
+        assertEquals("ARIES", rows.at("/1/sign").asText());
+        assertTrue(rows.at("/1/favorite").asBoolean());
+        assertTrue(rows.at("/1/mood").isNull());
+        assertFalse(rows.at("/2/hasNote").asBoolean());
+        assertEquals("2024-12-31", rows.at("/3/date").asText());
+        for (JsonNode row : rows) assertFalse(row.has("note"));
+        assertFalse(rows.toString().contains("private text"));
+        assertEquals(0, history(year + "2024", HttpMethod.GET, "other").getBody().size());
+    }
+
+    @Test
     public void journalAndFavoritesStayPrivate() {
         String path = "/api/v1/me/journal";
         String day = path + "/LEO/2024-02-29";

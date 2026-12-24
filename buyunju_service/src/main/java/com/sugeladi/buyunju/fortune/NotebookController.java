@@ -116,6 +116,35 @@ public class NotebookController {
         public boolean favorite;
     }
 
+    public static class AnnualEntry {
+        public String date, sign;
+        public Integer mood;
+        public Boolean helpful;
+        public boolean favorite, hasNote;
+    }
+
+    @GetMapping("/journal/annual")
+    public List<AnnualEntry> annual(@RequestAttribute(USER) String user, @RequestParam("year") int year) {
+        if (year < 1000 || year > 9999) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请填写四位年份。");
+        }
+        // The year view only needs the presence of a note. Keep personal text out of the result set.
+        return jdbc.query("SELECT reading_day,zodiac,mood,helpful,favorite,CHAR_LENGTH(TRIM(note)) "
+                        + "FROM fortune_journal WHERE username=? AND reading_day BETWEEN ? AND ? "
+                        + "ORDER BY reading_day,zodiac", (row, index) -> {
+                    AnnualEntry entry = new AnnualEntry();
+                    entry.date = row.getString(1);
+                    entry.sign = row.getString(2);
+                    entry.mood = row.getInt(3);
+                    if (row.wasNull()) entry.mood = null;
+                    entry.helpful = row.getBoolean(4);
+                    if (row.wasNull()) entry.helpful = null;
+                    entry.favorite = row.getBoolean(5);
+                    entry.hasNote = row.getInt(6) > 0;
+                    return entry;
+                }, user, year + "-01-01", year + "-12-31");
+    }
+
     @GetMapping("/journal")
     public List<Entry> journal(@RequestAttribute(USER) String user,
                                @RequestParam(value = "month", required = false) String month,

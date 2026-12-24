@@ -1,19 +1,8 @@
 import { cards, dailyChoices, chooseCard, album, questions, elements, personality, quizRound, quizResult } from './explore-data.js';
 import { cardBack, cardFace, zodiacDial } from './explore-art.js';
 import { zodiacProfiles, zodiacArtUrl } from './zodiac-data.js';
+import { make, button } from './elements.js';
 
-function make(tag, style, text) {
-    const node = document.createElement(tag);
-    if (style) node.className = style;
-    if (text != null) node.textContent = text;
-    return node;
-}
-function button(text, style, run) {
-    const node = make('button', style, text);
-    node.type = 'button';
-    node.onclick = run;
-    return node;
-}
 function art(code) {
     const img = new Image();
     img.src = zodiacArtUrl(code);
@@ -91,6 +80,7 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
         const row = make('div', 'fun-more');
         for (const [href, code, title, detail] of [
             ['#personality', 'GEMINI', '趣味性格测试', '8 道情境题，看看你更像哪种星元素。'],
+            ['#tarot', 'PISCES', '塔罗学习', '认识 78 张牌，练习正逆位并复习错题。'],
             ['#quiz', 'SAGITTARIUS', '星座答题', '每轮 10 题，挑战你的星座知识。']
         ]) {
             const link = make('a');
@@ -404,9 +394,25 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
     function refreshDay() {
         if (view === '#explore' && todayIn() !== day) show(view);
     }
-    function show(hash) {
+    let tarot;
+    async function show(hash) {
         clearTimeout(midnight);
         view = hash;
+        $('explore-title').textContent = hash === '#tarot' ? '塔罗学习' : '趣味探索';
+        if (hash === '#tarot') {
+            display();
+            note.textContent = '正在加载牌库…';
+            try {
+                const { setupTarot } = await import('./tarot.js');
+                if (view !== hash) return;
+                tarot ??= setupTarot({ stage, note, message });
+                tarot.show();
+            } catch (error) {
+                if (view === hash) note.textContent = '牌库加载失败，请刷新页面重试。';
+                console.error(error);
+            }
+            return;
+        }
         sync();
         if (hash === '#explore') {
             day = todayIn();
@@ -442,7 +448,7 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
     });
     function leave() {
         clearTimeout(midnight);
-        view = selected = test = quiz = null;
+        view = selected = test = quiz = tarot = null;
         stage.replaceChildren();
     }
     return { show, leave, reset() {
