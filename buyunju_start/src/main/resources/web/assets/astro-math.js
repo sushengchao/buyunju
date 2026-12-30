@@ -2,7 +2,7 @@ import * as A from './vendor/astronomy-2.1.19.js';
 
 const DAY = 86400000, RAD = Math.PI / 180;
 const wrap = value => ((value % 360) + 360) % 360;
-const delta = (a, b) => wrap(a - b + 180) - 180;
+export const delta = (a, b) => wrap(a - b + 180) - 180;
 const pad = value => String(value).padStart(2, '0');
 const formatters = new Map();
 
@@ -80,11 +80,11 @@ export const planets = [
     ['Saturn', '土星', '♄', '责任与边界'], ['Uranus', '天王星', '♅', '独立与改变'],
     ['Neptune', '海王星', '♆', '想象与共情'], ['Pluto', '冥王星', '♇', '转变与重建']
 ];
-function longitude(id, time) {
+export function longitude(id, time) {
     return A.Ecliptic(A.GeoVector(id, time, true)).elon;
 }
 
-const aspectTypes = [[0, 8, '合相'], [60, 4, '六合'], [90, 6, '刑相'], [120, 6, '拱相'], [180, 8, '对冲']];
+export const aspectTypes = [[0, 8, '合相'], [60, 4, '六合'], [90, 6, '刑相'], [120, 6, '拱相'], [180, 8, '对冲']];
 export function aspects(bodies) {
     const list = [];
     for (let a = 0; a < bodies.length; a++) {
@@ -117,15 +117,19 @@ function axes(time, lat, lng) {
     return { asc: wrap(asc / RAD), mc: wrap(mc / RAD) };
 }
 
-export function chart(time, lat, lng) {
-    const { asc, mc } = axes(time, lat, lng);
-    const first = Math.floor(asc / 30);
-    const bodies = planets.map(([id, name, glyph, theme]) => {
+export function skyBodies(time) {
+    return planets.map(([id, name, glyph, theme]) => {
         const lon = longitude(id, time);
         const sign = Math.floor(lon / 30);
         const motion = delta(longitude(id, new Date(+time + 1800000)), longitude(id, new Date(+time - 1800000)));
-        return { id, name, glyph, theme, lon, sign, house: (sign - first + 12) % 12 + 1, retrograde: motion < 0 };
+        return { id, name, glyph, theme, lon, sign, retrograde: motion < 0 };
     });
+}
+
+export function chart(time, lat, lng) {
+    const { asc, mc } = axes(time, lat, lng);
+    const first = Math.floor(asc / 30);
+    const bodies = skyBodies(time).map(body => ({...body, house: (body.sign - first + 12) % 12 + 1}));
     return { time, asc, mc, bodies, aspects: aspects(bodies) };
 }
 

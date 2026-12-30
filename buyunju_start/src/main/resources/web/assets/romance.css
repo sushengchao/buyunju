@@ -1,0 +1,172 @@
+/* V2.3 · Moon keepsakes */
+.sky-links { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.sky-links a { gap:12px; padding:15px 16px; }
+.sky-links .romance-link {
+    background:url('./stars.svg') center/620px,linear-gradient(118deg,#3f294f,#181e41);
+}
+.sky-links .romance-link svg { color:#ffd3e4; filter:drop-shadow(0 0 8px #ff8dba88); }
+#moon-keepsake { display:block; width:fit-content; margin:12px auto 0; }
+#sky .sky-heading { flex-wrap:wrap; }
+#romance-modes { margin-right:auto; margin-left:15px; }
+#romance-modes button { padding:11px 25px; font-size:15px; }
+#romance-modes [aria-pressed=true] { background:linear-gradient(125deg,#6b53bc,#4058bc); box-shadow:0 0 15px #968eff24; }
+.keepsake-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(410px,.92fr); gap:22px; align-items:start; }
+.poster-stage {
+    position:relative; isolation:isolate; min-width:0; overflow:hidden; border:1px solid #888fdf80; border-radius:24px;
+    background:url('./stars.svg') center/600px,radial-gradient(circle at 50% 34%,#353068,#121a36 80%);
+    box-shadow:0 18px 56px #03082047;
+}
+#moon-poster { display:block; width:100%; height:auto; }
+.portrait #moon-poster { width:56.25%; margin:auto; box-shadow:0 0 52px #0509208c; }
+#poster-example {
+    position:absolute; top:18px; left:18px; padding:5px 11px; line-height:1.45; font-size:12px;
+    color:#e1ddff; border:1px solid #bfb8ff52; background:#101736bd; border-radius:18px;
+}
+.poster-tools { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 20px; background:#131b36; border-top:1px solid #bbcdff27; }
+#poster-zoom { margin-left:auto; }
+#poster-layout button { padding:9px 15px; }
+.keepsake-controls { display:grid; gap:14px; padding:clamp(18px,2vw,28px); }
+.keepsake-controls .sky-row { flex-wrap:wrap; gap:6px 12px; }
+.keepsake-controls .text-button { padding-block:3px; }
+.keepsake-controls h2::before { content:'✦'; display:inline-block; margin-right:10px; font-size:18px; color:var(--gold); text-shadow:0 0 14px #ffb99d; }
+.romance-shortcuts { justify-content:flex-start; margin-top:-7px; }
+.romance-shortcuts .text-button { font-size:13px; }
+.romance-shortcuts a { margin-left:auto; }
+#moon-people { display:grid; gap:13px; }
+.poster-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 14px; }
+.poster-fields label { min-width:0; }
+#moon-people label:first-child span::before {
+    content:''; display:inline-block; width:7px; height:7px; border-radius:50%; margin:0 8px 2px 1px;
+    background:#9dd7ff; box-shadow:0 0 9px #7ebdff;
+}
+#moon-people .poster-fields + .poster-fields label:first-child span::before { background:#ffc1bd; box-shadow:0 0 9px #ff9696; }
+.keepsake-controls label, .poster-theme > span { font-weight:500; font-size:14px; color:#d6e1fc; }
+.keepsake-controls input:not([type=checkbox]), .keepsake-controls select, .keepsake-controls textarea {
+    border-color:#43517f; border-radius:10px; background-color:#0c1431; min-height:42px; padding:9px 10px;
+}
+.keepsake-controls input::placeholder, .keepsake-controls textarea::placeholder { color:#909ebe; }
+#moon-people select { grid-column:1/-1; min-height:36px; font-size:13px; color:#c0c7fb; padding-block:6px; }
+#romance-zones { font-size:13px; color:#c4cdf2; overflow-wrap:anywhere; }
+#zone-caption { color:#abb7d3; margin-left:8px; }
+#romance-zones .poster-fields { margin-top:12px; }
+#romance-status { margin:0; }
+.poster-words { border-top:1px solid #354268; padding-top:12px; }
+#poster-message { resize:vertical; line-height:1.65; margin-top:8px; font-size:15px; }
+#poster-palettes { display:flex; flex-wrap:wrap; gap:6px; }
+#poster-palettes button {
+    display:flex; gap:6px; align-items:center; color:#c9d3ed; border:1px solid transparent; border-radius:20px;
+    padding:6px 9px; background:none; font-size:13px;
+}
+#poster-palettes button[aria-pressed=true] { border-color:#9799ea; background:#30375c; color:white; }
+#poster-palettes button::before {
+    content:''; display:block; width:17px; height:17px; border-radius:50%;
+    background:linear-gradient(130deg,#86cdff,#9171ff 55%,#ffb9cd); box-shadow:inset 0 0 3px #efeaff88;
+}
+#poster-palettes [data-palette=rose]::before { background:linear-gradient(135deg,#ffda9f,#d86d9a 60%,#7f4486); }
+#poster-palettes [data-palette=aurora]::before { background:linear-gradient(135deg,#83efc3,#1dabd3 55%,#744fbc); }
+.poster-output label { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:13px; }
+.poster-output input { margin:0; width:16px; height:16px; min-height:0; }
+#poster-size button { padding:9px 12px; }
+.poster-download { display:flex; gap:12px; }
+#poster-check { display:none; }
+.poster-download .button { min-height:46px; }
+#poster-save { flex:1; }
+#poster-privacy { margin-top:-6px; }
+#poster-preview { width:fit-content; max-width:96%; background:#10162a; padding:12px; }
+#poster-preview .sky-row { margin:0 5px 10px; font-size:14px; color:#b8c9fb; }
+#poster-full { display:block; max-height:70vh; max-width:100%; border-radius:10px; }
+#preview-save { width:100%; margin-top:12px; }
+body:has(#poster-preview[open]) { overflow:hidden; }
+#moon-readings:not(:empty) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr)); gap:16px; margin-top:20px; }
+.moon-reading { display:flex; gap:20px; align-items:center; background:linear-gradient(120deg,#1c2850,#121a32); padding:20px; overflow-wrap:anywhere; }
+.moon-reading canvas { flex:none; width:72px; filter:drop-shadow(0 0 12px #8498ff50); }
+.moon-reading h3 { margin:5px 0; font-size:18px; color:#eef1ff; }
+.poster-note { margin-top:18px; }
+
+/* Local chart library */
+#archives {
+    padding:0; margin-bottom:18px; background:url('./stars.svg') right/520px,linear-gradient(115deg,#252858,#141b36);
+    border:1px solid #5968a990; overflow-wrap:anywhere;
+}
+#archives summary { padding:17px 24px; font-size:16px; font-weight:600; }
+#archive-count { color:var(--gold); font-size:14px; margin-left:10px; }
+#archives summary small { float:right; color:#bbbbef; margin-top:2px; font-size:13px; font-weight:400; }
+#archives > p { margin:0 24px 12px; }
+#archive-list { padding:0 24px 12px; }
+.archive-row { display:flex; flex-wrap:wrap; gap:10px 20px; padding:13px 0; border-top:1px solid #435182; align-items:center; }
+.archive-row div { flex:1; min-width:170px; }
+.archive-row small { display:block; margin-top:5px; color:#bdc7ef; line-height:1.6; }
+.archive-row .button { padding:8px 14px; min-height:38px; font-size:14px; }
+.archive-row button:last-child { color:#ffb7c5; }
+#archive-actions { justify-content:center; gap:12px 22px; }
+#archive-form { display:grid; gap:16px; padding:26px; overflow-wrap:anywhere; }
+#archive-form .plan-actions { margin:0; }
+#archive-status { margin-bottom:14px; }
+
+@media(max-width:1140px) {
+    .sky-links a { gap:8px; padding:13px 10px; }
+    .sky-links a::after { display:none; }
+    .sky-links svg { width:43px; height:43px; }
+    .sky-links strong { font-size:16px; }
+    .sky-links small { font-size:12px; }
+    .keepsake-grid { gap:16px; }
+    .poster-stage { position:sticky; top:calc(var(--header-height) + 16px); }
+    .poster-tools { padding:12px; }
+    #poster-layout button { padding:9px 12px; }
+}
+@media(max-width:940px) {
+    #romance-modes { order:1; flex-basis:100%; margin:0; }
+    #romance-modes button { flex:1; padding-inline:0; }
+    .sky-links small { display:none; }
+    .sky-links a { justify-content:center; }
+    .keepsake-grid { grid-template-columns:minmax(0,1fr) minmax(350px,1fr); }
+    #poster-example { top:10px; left:10px; padding:4px 8px; font-size:11px; }
+    .poster-tools { flex-wrap:wrap; gap:6px; }
+    .poster-tools .text-button { font-size:13px; }
+    #poster-size button { padding:9px; font-size:13px; }
+    .poster-fields { gap:8px; }
+    #poster-layout button { font-size:13px; padding:9px; }
+}
+@media(max-width:800px) {
+    .keepsake-grid { grid-template-columns:minmax(0,1fr); }
+    .poster-stage { position:relative; top:auto; border-radius:18px; }
+    #romance-modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #poster-check { display:inline-flex; }
+    .poster-download { gap:7px; flex-wrap:wrap; }
+    .poster-download .button { padding-inline:10px; font-size:14px; white-space:nowrap; }
+    #romance-modes button { padding:10px 0; font-size:14px; }
+    .archive-row div { flex-basis:100%; }
+    #archives summary { padding:15px 16px; }
+    #archives > p { margin-inline:16px; }
+    #archive-list { padding-inline:16px; }
+    #chart-map > .sky-row { flex-wrap:wrap; }
+    #archive-form { padding:18px; }
+    #moon-readings:not(:empty) { gap:10px; }
+    .moon-reading { padding:16px; gap:14px; }
+    .moon-reading h3 { font-size:16px; }
+    .moon-reading canvas { width:56px; }
+}
+@media(max-width:600px) {
+    #sky .sky-heading nav { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; }
+    #sky .sky-heading nav a { padding-inline:0; }
+    .sky-links a { gap:6px; }
+    .sky-links strong { font-size:14px; }
+    .sky-links svg { width:34px; height:34px; }
+    #poster-example { top:6px; left:6px; padding:3px 6px; font-size:10px; }
+    .poster-tools { padding:8px 10px; }
+    .keepsake-controls { padding:16px; gap:13px; }
+    .keepsake-controls input:not([type=checkbox]) { font-size:14px; padding-inline:6px; }
+    .poster-fields { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+    #poster-palettes button { padding:7px; }
+    .poster-output label { font-size:12px; }
+    #poster-size button { padding-inline:8px; }
+    .romance-shortcuts .text-button { padding:6px 0; }
+}
+@media(max-width:370px) {
+    .sky-links { grid-template-columns:1fr 1fr; }
+    .sky-links a { flex-direction:row; }
+    .poster-fields { grid-template-columns:minmax(0,1fr); }
+    #archives summary small { display:none; }
+    #poster-zoom { font-size:12px; }
+    .archive-row { gap:10px; }
+}

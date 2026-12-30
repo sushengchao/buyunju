@@ -67,6 +67,7 @@ export function setupAssistant({ byId: $, api, todayIn, message, errorText, getP
             modeRequest = null;
             setMode(false);
         });
+        return modeRequest;
     }
 
     function busy(active) {

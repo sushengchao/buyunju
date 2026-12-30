@@ -1,4 +1,5 @@
 import { calendar, due } from './schedule.js';
+import { button, make } from './elements.js';
 
 const key = 'buyunju.reminders.v1';
 const definitions = [
@@ -16,6 +17,15 @@ function read() {
             ? row.weekday : item.weekday;
         return { ...item, weekday, enabled: !!row.enabled, time: row.time, start: row.start, last: row.last, snooze: row.snooze };
     });
+    if (Array.isArray(data?.items)) {
+        const cutoff = Date.now() - 86400000;
+        for (const row of data.items) {
+            if (/^sky-[0-9a-z-]{1,54}$/.test(row?.id) && Number.isSafeInteger(row.at) && row.at > cutoff &&
+                row.enabled && typeof row.title === 'string' && row.title.length <= 50 && (!row.last || row.snooze)) {
+                items.push(row);
+            }
+        }
+    }
     return { items, notify: !!data?.notify };
 }
 
@@ -24,7 +34,7 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
     const notice = $('reminder-notify'), status = $('reminder-status');
     const supported = 'Notification' in window && window.isSecureContext;
     const controls = {};
-    let active, notification;
+    let active, notification, oneOff;
     for (const { id, title, weekday } of definitions) {
         const row = document.createElement('div');
         row.className = 'reminder-row';
@@ -54,10 +64,34 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
         $('reminder-open').toggleAttribute('data-on', count > 0);
         $('reminder-open').title = count ? '已开启 ' + count + ' 项提醒' : '提醒设置';
     }
+    function showEvents() {
+        const list = $('reminder-events');
+        const events = read().items.filter(row=>row.at!=null).sort((a,b)=>a.at-b.at);
+        list.replaceChildren();
+        $('reminder-events-title').textContent = '星象提醒 · ' + events.length;
+        for (const event of events) {
+            const row = make('div','sky-row');
+            const time = new Date(event.snooze || event.at).toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'});
+            row.append(make('span','',time + '　' + event.title),button('取消','text-button',()=>{
+                if (toggle(event)) showEvents();
+            }));
+            list.append(row);
+        }
+    }
+    function toggle(event) {
+        const settings = read();
+        if (settings.items.some(item=>item.id===event.id)) settings.items = settings.items.filter(item=>item.id!==event.id);
+        else if (event.at > Date.now()) settings.items.push(event);
+        else return false;
+        if (!store(settings)) return false;
+        window.dispatchEvent(new Event('sky-reminders'));
+        return true;
+    }
     function open() {
         collapseMusic();
         const settings = read();
         for (const item of settings.items) {
+            if (item.at != null) continue;
             const { toggle, time, day } = controls[item.id];
             toggle.checked = item.enabled;
             time.value = item.time;
@@ -67,11 +101,13 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
         notice.disabled = !supported;
         $('reminder-zone').textContent = '本浏览器共用 · 按设备时间 ' + Intl.DateTimeFormat().resolvedOptions().timeZone;
         status.textContent = supported ? '' : '当前环境仅支持站内提醒和日历导出。';
+        showEvents();
         dialog.showModal();
     }
     function draft() {
         const start = Date.now();
         return read().items.map(item => {
+            if (item.at != null) return item;
             const { toggle, time, day } = controls[item.id];
             const weekday = day ? Number(day.value) : undefined;
             if (toggle.checked === item.enabled && time.value === item.time && weekday === item.weekday) return item;
@@ -88,7 +124,8 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
             return false;
         }
     }
-    for (const button of document.querySelectorAll('[data-reminders]')) button.onclick = open;
+    for (const trigger of document.querySelectorAll('[data-reminders]')) trigger.onclick = open;
+    $('reminder-transits').onclick = () => dialog.close();
     form.onsubmit = async event => {
         event.preventDefault();
         const items = draft();
@@ -107,6 +144,7 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
     $('reminder-off').onclick = () => {
         if (!store({ items: [], notify: false })) return;
         dismiss();
+        window.dispatchEvent(new Event('sky-reminders'));
         open();
         status.textContent = '已关闭本机提醒。导入日历的事件请在日历中删除。';
     };
@@ -136,17 +174,20 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
         const id = active;
         dismiss();
         if (!id) return;
-        if (id === 'task') choosePair();
+        if (id.startsWith('sky-')) location.hash = '#transits';
+        else if (id === 'task') choosePair();
         else goToToday(id === 'journal');
     }
     toast.querySelector('.close-button').onclick = dismiss;
     $('reminder-go').onclick = go;
     $('reminder-later').onclick = () => {
         const settings = read();
-        const item = settings.items.find(r => r.id === active);
+        const item = settings.items.find(r => r.id === active) || oneOff;
         if (item?.enabled) {
             item.snooze = Date.now() + 600000;
+            if (item.at != null && !settings.items.includes(item)) settings.items.push(item);
             store(settings);
+            if (item.at != null) window.dispatchEvent(new Event('sky-reminders'));
         }
         dismiss();
     };
@@ -160,6 +201,8 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
         item.snooze = null;
         if (!store(settings)) return;
         active = item.id;
+        oneOff = item.at != null ? item : null;
+        if (oneOff) window.dispatchEvent(new Event('sky-reminders'));
         toast.querySelector('strong').textContent = item.title;
         toast.querySelector('p').textContent = item.detail;
         toast.hidden = false;
@@ -184,4 +227,5 @@ export function setupReminders({ byId: $, collapseMusic, goToToday, choosePair }
     setInterval(tick, 15000);
     badge();
     tick();
+    return {toggle, open, events:()=>read().items.filter(item=>item.at!=null)};
 }

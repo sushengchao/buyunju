@@ -69,7 +69,7 @@ function names(indices) {
     return indices.map(i => signs[i].name).join(' / ');
 }
 
-function describe(body) {
+export function describe(body) {
     const candidates = body.signs || [body.sign];
     if (candidates.length > 1) return '这一天发生换座，需要出生时刻才能进一步区分。';
     if (readings[body.id]) return readings[body.id][candidates[0]];

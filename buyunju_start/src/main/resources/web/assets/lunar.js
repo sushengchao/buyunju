@@ -40,17 +40,18 @@ function moonSurface() {
 }
 
 // The illuminated limb follows the projected terminator on a sphere. The face is illustrative.
-function disc(day, size) {
+export function disc(day, size, texture) {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d');
     const r = size / 2 - 1;
+    ctx.save();
     ctx.translate(size / 2, size / 2);
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.clip();
-    if (size > 80) ctx.drawImage(moonSurface(), -r, -r, 2*r, 2*r);
+    if (size > 80) ctx.drawImage(texture || moonSurface(), -r, -r, 2*r, 2*r);
     else {
         const grad = ctx.createRadialGradient(-r*.15, -r*.25, r*.1, 0, 0, r);
         grad.addColorStop(0, '#fffdee');
@@ -72,6 +73,7 @@ function disc(day, size) {
     ctx.lineWidth = size > 80 ? 3 : 2;
     ctx.strokeStyle = '#aabcff80';
     ctx.stroke();
+    ctx.restore();
     return canvas;
 }
 
@@ -212,6 +214,7 @@ export function setupLunar({ byId: $, message, openDay, todayIn }) {
     zone.onkeydown = e => { if (e.key === 'Enter') $('moon-apply').click(); };
     $('moon-journal').onclick = () => openDay(selected, timezone);
     return {
+        selection: () => ({date:selected, zone:timezone}),
         show(target, defaultZone) {
             const tz = target?.zone || timezone || defaultZone;
             draw(target?.date || selected || todayIn(tz), tz);

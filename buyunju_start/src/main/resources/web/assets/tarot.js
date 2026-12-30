@@ -154,6 +154,9 @@ export function setupTarot({ stage, note, message }) {
             const status = make('div','tarot-total');
             status.append(make('span','','已学 ' + progress.learned.size + ' / ' + deck.length), meter);
             actions.append(mark, star, status);
+            const spread = make('a','text-button','体验塔罗牌阵 ↗');
+            spread.href = '#spread';
+            actions.append(spread);
             copy.append(make('p','fun-kicker','✦　' + groups[card.group] + '　·　' + themes[card.group]),
                 title, tabs, reading, question, actions);
             hero.replaceChildren(viz,copy);

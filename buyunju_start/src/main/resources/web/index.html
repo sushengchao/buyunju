@@ -18,6 +18,9 @@
     <link rel="stylesheet" href="./assets/sky.css">
     <link rel="stylesheet" href="./assets/explore.css">
     <link rel="stylesheet" href="./assets/learning.css">
+    <link rel="stylesheet" href="./assets/romance.css">
+    <link rel="stylesheet" href="./assets/spreads.css">
+    <link rel="stylesheet" href="./assets/orbits.css">
     <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
@@ -83,16 +86,36 @@
             </div>
         </section>
 
-        <nav id="sky-links" class="sky-links" aria-label="星盘、月相与趣味探索">
+        <nav id="sky-links" class="sky-links" aria-label="星盘、行运、合盘、月相与趣味探索">
             <a href="#chart">
                 <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="22" stroke-dasharray="1 3.6"/>
                     <path d="M30 12 45.6 39 14.4 39ZM30 48 14.4 21 45.6 21Z"/><path d="M30 20Q31 29 40 30Q31 31 30 40Q29 31 20 30Q29 29 30 20" fill="currentColor"/></svg>
                 <span><strong>个人星盘</strong><small>太阳 · 月亮 · 上升</small></span>
             </a>
+            <a href="#transits" class="transit-link">
+                <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" stroke-dasharray="3 4"/>
+                    <ellipse cx="30" cy="30" rx="31" ry="12" transform="rotate(-34 30 30)"/>
+                    <circle cx="30" cy="30" r="13" fill="#94f1ff30"/><circle cx="51" cy="12" r="3" fill="currentColor"/>
+                    <path d="M30 20L32 28L40 30L32 32L30 40L28 32L20 30L28 28Z" fill="currentColor"/></svg>
+                <span><strong>个人行运</strong><small>行运日历 · 逆行提醒</small></span>
+            </a>
+            <a href="#synastry" class="synastry-link">
+                <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="22" cy="30" r="20" fill="#bbabff18"/><circle cx="38" cy="30" r="20" fill="#eeabff18"/>
+                    <path d="M22 10L50 46L2 30L22 10M38 50L10 14L58 30L38 50" opacity=".7"/>
+                    <path d="M30 18L32 28L41 30L32 32L30 42L28 32L19 30L28 28Z" fill="currentColor"/></svg>
+                <span><strong>双人合盘</strong><small>星盘叠加 · 相处解读</small></span>
+            </a>
             <a href="#moon">
                 <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" stroke-dasharray="2 4"/>
                     <path d="M35 11A20 20 0 1 0 49 35A17 17 0 0 1 35 11Z" fill="#a5bcff44"/><path d="M42 14Q42 22 50 22Q42 22 42 30Q42 22 34 22Q42 22 42 14" fill="currentColor"/></svg>
                 <span><strong>月相日历</strong><small>盈亏变化 · 月相时刻</small></span>
+            </a>
+            <a href="#romance" class="romance-link">
+                <svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="30" rx="30" ry="13" transform="rotate(-32 30 30)" opacity=".7"/>
+                    <path d="M23 16a14 14 0 1 0 10 24A15 15 0 0 1 23 16Z" fill="#bdb1ff66"/>
+                    <path d="M37 44a14 14 0 1 0-10-24 15 15 0 0 1 10 24Z" fill="#ffbdce66"/>
+                    <path d="M39 5l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="currentColor"/></svg>
+                <span><strong>浪漫星空</strong><small>出生月亮 · 双人月相</small></span>
             </a>
             <a href="#explore" class="explore-link">
                 <svg viewBox="0 0 60 60" aria-hidden="true">
@@ -146,6 +169,7 @@
                 <a href="#history"><span aria-hidden="true">✧</span>一周回顾</a>
                 <a href="#annual"><span aria-hidden="true">◈</span>年度回顾</a>
                 <a href="#tarot"><span aria-hidden="true">♢</span>塔罗学习</a>
+                <a href="#spread"><span aria-hidden="true">✧</span>塔罗牌阵</a>
                 <button type="button" data-choose-pair><span aria-hidden="true">∞</span>每日双人小任务</button>
                 <button type="button" data-reminders><span aria-hidden="true">◷</span>提醒设置</button>
             </nav>
@@ -167,6 +191,7 @@
                 <div><p class="muted">你的星座</p><h3 id="birthday-sign" tabindex="-1"></h3></div>
                 <a id="birthday-daily" class="button button-outline">查看星座详情与运势</a>
                 <a id="birthday-chart" class="text-button" href="#chart">用这个生日排星盘 →</a>
+                <a id="birthday-moon" class="text-button" href="#romance">看出生那天的月亮 →</a>
             </section>
         </section>
         <section id="zodiac-guide" class="reading zodiac-guide" aria-labelledby="zodiac-guide-title" hidden>
@@ -395,6 +420,8 @@
                     <div class="book-row">
                         <button class="button button-primary" id="pair-share">分享配对</button>
                         <button class="button button-outline" id="pair-poster">保存海报</button>
+                        <a href="#romance" id="pair-moons" class="text-button">制作双人月相 ↗</a>
+                        <a href="#synastry" class="text-button">查看双人合盘 ↗</a>
                         <small>仅分享星座和关系，不含称呼与个人资料。</small>
                         <input id="pair-url" readonly hidden aria-label="配对链接">
                     </div>
@@ -449,6 +476,7 @@
             <div><h1 id="history-title">历史记录</h1><p class="muted">按日期查看运势、心情和天气记录。</p></div>
             <div class="review-links">
                 <a href="#annual" class="button button-primary">年度回顾 ↗</a>
+                <a href="#tarot-journal" class="button button-outline">塔罗日记 ↗</a>
                 <button type="button" data-reminders class="button button-outline">提醒设置</button>
             </div>
         </div>
@@ -561,9 +589,10 @@
                 <p class="muted">生日密码和血型分析在浏览器内完成，无需登录。</p>
             </div>
         </div>
-        <nav id="tools-sky-links" class="sky-links" aria-label="星盘、月相与趣味探索"></nav>
+        <nav id="tools-sky-links" class="sky-links" aria-label="星盘、行运、合盘、月相与趣味探索"></nav>
         <nav class="study-links" aria-label="学习与回顾">
             <a href="#tarot"><span aria-hidden="true">♢</span>塔罗学习<small>78 张牌 · 牌义练习</small></a>
+            <a href="#spread"><span aria-hidden="true">✧</span>塔罗牌阵<small>抽牌 · 解读 · 日记</small></a>
             <a href="#annual"><span aria-hidden="true">◈</span>年度回顾<small>日记 · 心情轨迹</small></a>
         </nav>
         <a href="#weather" class="panel weather-tool">
@@ -651,14 +680,149 @@
         <div id="explore-stage"></div>
         <p id="explore-note" class="muted"></p>
     </section>
+    <section id="tarot-room" class="shell" aria-labelledby="spread-title" hidden>
+        <header class="sky-heading">
+            <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="spread-title">塔罗牌阵</h1></div>
+            <nav aria-label="塔罗工具">
+                <a href="#tarot">塔罗学习</a><a href="#spread">塔罗牌阵</a><a href="#tarot-journal">塔罗日记</a>
+            </nav>
+        </header>
+        <p id="spread-status" class="message" role="status" hidden></p>
+        <div id="spread-stage"></div>
+        <p class="muted spread-credit">塔罗用于娱乐、文化学习与自我观察。解读不预测结局，也不能替他人表达想法。</p>
+    </section>
     <section id="sky" class="shell" aria-labelledby="sky-title" hidden>
         <header class="sky-heading">
             <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="sky-title"></h1></div>
-            <nav aria-label="切换天象工具"><a href="#chart">个人星盘</a><a href="#moon">月相日历</a></nav>
+            <div id="romance-modes" class="sky-pills" role="group" aria-label="选择月相主题" hidden>
+                <button data-mode="birth">出生月亮</button>
+                <button data-mode="pair" aria-pressed="true">双人月相</button>
+                <button data-mode="anniversary">纪念日</button>
+            </div>
+            <nav aria-label="切换天象工具">
+                <a href="#chart">个人星盘</a><a href="#transits">个人行运</a><a href="#synastry">双人合盘</a>
+                <a href="#moon">月相日历</a><a href="#romance">浪漫星空</a>
+            </nav>
         </header>
         <p id="sky-loading" class="message" role="status" hidden></p>
         <datalist id="sky-zones"></datalist>
+        <section id="transits" hidden aria-label="行运日历">
+            <form id="transit-controls" class="orbit-bar" autocomplete="off">
+                <div class="orbit-dates">
+                    <button type="button" id="transit-prev" aria-label="上一时段">‹</button>
+                    <input id="transit-date" type="date" aria-label="行运起始日" min="1900-01-01" max="2100-12-31" required>
+                    <button type="button" id="transit-next" aria-label="下一时段">›</button>
+                </div>
+                <button type="button" id="transit-now" class="text-button">回到此刻</button>
+                <input id="transit-zone" list="sky-zones" aria-label="显示时区" required spellcheck="false">
+                <button class="button button-outline" id="transit-apply">更新</button>
+                <div class="sky-pills" id="transit-range" role="group" aria-label="行运天数">
+                    <button type="button" data-days="1">单日</button><button type="button" data-days="7" aria-pressed="true">7 天</button><button type="button" data-days="30">30 天</button>
+                </div>
+            </form>
+            <p id="transit-status" class="message" role="status" hidden></p>
+            <div id="transit-chart"></div>
+            <div id="transit-events"></div>
+        </section>
+        <section id="synastry" hidden aria-label="双人合盘分析"></section>
+        <dialog class="plan-dialog" id="orbit-birth" aria-labelledby="orbit-birth-title">
+            <form class="dialog-inner" id="orbit-form" autocomplete="off">
+                <button class="close-button" type="button" aria-label="关闭出生资料">×</button>
+                <h2 id="orbit-birth-title">选择出生资料</h2>
+                <label>星盘档案<select id="orbit-source"></select></label>
+                <p id="orbit-description" class="muted"></p>
+                <div id="orbit-fields">
+                    <label>出生日期<input id="orbit-date" type="date" required min="1900-01-01" max="2100-12-31"></label>
+                    <label>出生时间<input id="orbit-time" type="time" required></label>
+                    <label class="orbit-unknown"><input id="orbit-unknown" type="checkbox">出生时间不详</label>
+                    <label>出生地时区<input id="orbit-zone" required list="sky-zones" spellcheck="false"></label>
+                    <label id="orbit-fold-wrap" hidden>当地时钟回拨，请选择时刻<select id="orbit-fold"></select></label>
+                </div>
+                <p class="muted">按出生地当地时间计算地心黄经。只在本页使用，不自动保存。时间不详时仅展示落座范围。</p>
+                <p class="message" role="status" id="orbit-error" hidden></p>
+                <div class="plan-actions">
+                    <button class="button button-primary">使用这份资料</button>
+                    <a href="#chart" class="text-button" id="orbit-to-chart">新建星盘档案 ↗</a>
+                </div>
+            </form>
+        </dialog>
+        <section id="romance" hidden aria-label="月相纪念海报">
+            <div class="keepsake-grid">
+                <article class="poster-stage" aria-label="纪念海报预览" id="poster-stage">
+                    <canvas id="moon-poster" width="1080" height="1080" role="img" aria-label="月相海报"></canvas>
+                    <span id="poster-example">示例预览</span>
+                    <div class="poster-tools">
+                        <div class="sky-pills" role="group" id="poster-layout" aria-label="双人月亮布局">
+                            <button data-layout="twin" aria-pressed="true">并排</button>
+                            <button data-layout="orbit">旋转</button>
+                            <button data-layout="merge">拼合</button>
+                        </div>
+                        <button id="poster-pause" class="text-button" hidden>暂停</button>
+                        <button type="button" id="poster-zoom" class="text-button">放大预览 ↗</button>
+                    </div>
+                </article>
+                <div class="panel space-panel keepsake-controls">
+                    <div class="sky-row">
+                        <h2 id="romance-heading">两个人的月亮</h2>
+                        <button id="romance-clear" class="text-button">重置</button>
+                    </div>
+                    <div class="sky-row romance-shortcuts">
+                        <button id="romance-sample" class="text-button">填入示例</button>
+                        <button id="romance-profile" class="text-button" hidden>使用我的生日</button>
+                        <a class="text-button" href="#chart">星盘档案 ↗</a>
+                    </div>
+                    <div id="moon-people"></div>
+                    <details id="romance-zones">
+                        <summary>时区 <span id="zone-caption"></span></summary>
+                        <div class="poster-fields">
+                            <label><span id="zone-first">我的时区</span><input id="zone-a" list="sky-zones" spellcheck="false" autocomplete="off"></label>
+                            <label id="zone-second">对方时区<input id="zone-b" list="sky-zones" spellcheck="false" autocomplete="off"></label>
+                        </div>
+                    </details>
+                    <p id="romance-status" role="status" class="message" hidden></p>
+                    <div class="poster-words">
+                        <div class="sky-row"><label for="poster-message">纪念寄语</label><button class="text-button" id="poster-phrase">换一句 ↻</button></div>
+                        <textarea rows="2" maxlength="56" id="poster-message" placeholder="写一句想留在海报上的话"></textarea>
+                    </div>
+                    <div class="sky-row poster-theme">
+                        <span>配色</span>
+                        <div id="poster-palettes" role="group" aria-label="海报配色">
+                            <button data-palette="dawn" aria-pressed="true">星河</button>
+                            <button data-palette="rose">霞光</button>
+                            <button data-palette="aurora">极光</button>
+                        </div>
+                    </div>
+                    <div class="sky-row poster-output">
+                        <div class="sky-pills" id="poster-size" role="group" aria-label="海报尺寸">
+                            <button data-size="square" aria-pressed="true">方形海报</button>
+                            <button data-size="wallpaper">手机壁纸</button>
+                        </div>
+                        <label><input type="checkbox" id="poster-date">显示日期</label>
+                    </div>
+                    <div class="poster-download">
+                        <button id="poster-check" class="button button-outline">预览</button>
+                        <button id="poster-save" class="button button-primary">保存海报 ↓</button>
+                        <button id="poster-share" class="button button-outline" hidden>分享 ↗</button>
+                    </div>
+                    <p id="poster-status" class="message" role="status" hidden></p>
+                    <p class="muted" id="poster-privacy">仅在本机生成，默认隐藏日期。昵称和寄语会随图片导出。</p>
+                </div>
+            </div>
+            <div id="moon-readings" aria-live="polite"></div>
+            <p class="muted poster-note">月面按所选时区的当地正午绘制，右侧亮表示渐盈。拼合是两个月相的艺术叠加，仅供纪念。遇到正午跳时，将采用当天第一个有效时刻。</p>
+            <dialog id="poster-preview" aria-label="海报大图">
+                <div class="sky-row"><span id="preview-size"></span><button type="button" class="text-button" id="preview-close">关闭 ✕</button></div>
+                <img id="poster-full" alt="纪念海报大图">
+                <button type="button" class="button button-primary" id="preview-save">保存图片 ↓</button>
+            </dialog>
+        </section>
         <section id="chart" hidden>
+            <details id="archives" class="panel space-panel">
+                <summary>星盘档案 <span id="archive-count"></span><small>仅存本机</small></summary>
+                <p class="muted">排盘后可选择保存。档案由当前浏览器的访客和登录用户共用，公共设备请勿保存。删除档案不会清除已下载的图片。</p>
+                <div id="archive-list"></div>
+            </details>
+            <p class="message" id="archive-status" role="status" hidden></p>
             <div class="chart-grid">
                 <form id="chart-form" class="panel space-panel" autocomplete="off">
                     <div class="sky-row"><h2>出生资料</h2><button class="text-button" type="button" id="chart-reset">清空</button></div>
@@ -695,6 +859,12 @@
                     <p class="muted" id="map-caption"></p>
                     <div id="wheel"></div>
                     <div id="chart-insight" aria-live="polite"></div>
+                    <div class="plan-actions" id="archive-actions" hidden>
+                        <button type="button" class="button button-outline" id="archive-save">保存到档案</button>
+                        <a class="text-button" id="chart-transits" href="#transits">查看个人行运 →</a>
+                        <a class="text-button" id="chart-synastry" href="#synastry">用于双人合盘 →</a>
+                        <a class="text-button" id="chart-birth-moon" href="#romance">查看出生月亮 →</a>
+                    </div>
                 </article>
             </div>
             <div id="chart-main" hidden></div>
@@ -713,6 +883,19 @@
                 <p>时区按浏览器的历史规则换算。城市坐标取中心附近，可自行修正。出生时间误差、历史时区变更和极区地平线都会影响上升与宫位，接近交界时请保留不确定性。</p>
             </details>
         </section>
+        <dialog id="archive-dialog" class="plan-dialog" aria-labelledby="archive-title">
+            <form id="archive-form" autocomplete="off">
+                <div class="sky-row"><h2 id="archive-title">保存星盘档案</h2><button type="button" class="close-button" aria-label="取消保存" id="archive-cancel">×</button></div>
+                <label>档案名称<input id="archive-name" placeholder="给这份星盘起个名字" maxlength="24" required></label>
+                <p id="archive-caption" class="muted"></p>
+                <p class="muted">出生资料仅保存在当前浏览器。同一设备上的其他使用者也能查看，请确认已获得资料本人的同意。</p>
+                <p id="archive-error" class="message" role="status" hidden></p>
+                <div class="plan-actions">
+                    <button id="archive-submit" class="button button-primary">保存到本机</button>
+                    <button id="archive-copy" type="submit" class="button button-outline" hidden>另存为新档案</button>
+                </div>
+            </form>
+        </dialog>
         <section id="moon" hidden>
             <div class="moon-grid">
                 <div class="panel space-panel">
@@ -740,6 +923,9 @@
                     <div id="moon-facts"></div>
                     <p id="moon-upcoming"></p>
                     <button class="button button-outline" id="moon-journal">查看这一天的日记 →</button>
+                    <a href="#romance" id="moon-keepsake" class="text-button">制作这一天的纪念海报 ↗</a>
+                    <a href="#spread" id="moon-spread" class="text-button">用这一天的月相抽牌 ↗</a>
+                    <a href="#transits" id="moon-transits" class="text-button">查看当天行运 ↗</a>
                     <button type="button" class="text-button" id="moon-back">返回月历 ↑</button>
                 </article>
             </div>
@@ -823,6 +1009,8 @@
         <h2 id="reminders-title">提醒设置</h2>
         <p class="muted" id="reminder-zone"></p>
         <div id="reminder-list"></div>
+        <div class="sky-row"><strong id="reminder-events-title">星象提醒</strong><a class="text-button" id="reminder-transits" href="#transits">去选择星象 ↗</a></div>
+        <div id="reminder-events"></div>
         <label class="notice-opt"><input type="checkbox" id="reminder-notify"> 同时使用浏览器通知</label>
         <p class="muted">站内提醒和浏览器通知需要网页保持打开。关闭网页后，可将提醒导入系统日历。</p>
         <div class="plan-actions">

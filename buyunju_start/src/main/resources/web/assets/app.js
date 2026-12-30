@@ -71,6 +71,7 @@ function readSession() {
 function setSession(next) {
     assistant.reset();
     sky.reset();
+    spreadView?.reset();
     exploreView?.reset();
     cancelFortuneRequest();
     todayView.clear();
@@ -159,7 +160,8 @@ function renderRoute() {
     const onHistory = hash === '#history';
     const onAnnual = hash === '#annual';
     const onTools = hash === '#tools';
-    const onSky = hash === '#chart' || hash === '#moon';
+    const onSky = ['#chart', '#moon', '#romance', '#transits', '#synastry'].includes(hash);
+    const onSpread = hash === '#spread' || hash === '#tarot-journal';
     const onExplore = ['#explore', '#personality', '#quiz', '#tarot'].includes(hash);
     const onBirthday = hash === '#birthday';
     const onDaily = hash.startsWith('#daily?');
@@ -170,7 +172,7 @@ function renderRoute() {
         updateReadingMode();
     }
 
-    byId('fortune').hidden = onProfile || onHistory || onAnnual || onTools || onSky || onExplore;
+    byId('fortune').hidden = onProfile || onHistory || onAnnual || onTools || onSky || onExplore || onSpread;
     byId('fortune').dataset.view = loading ? 'loading' : onBirthday ? 'birthday' : onDaily ? 'daily'
         : onWeather ? 'weather' : 'home';
     byId('profile-loading').hidden = !loading;
@@ -193,7 +195,10 @@ function renderRoute() {
     byId('explore-view').hidden = !onExplore;
     if (onExplore) showExplore(hash);
     else exploreView?.leave();
-    const activeLink = onTools || onWeather || onSky || onExplore ? 'tools-link' : onHistory || onAnnual ? 'history-link'
+    byId('tarot-room').hidden = !onSpread;
+    if (onSpread) showSpread(hash);
+    else spreadView?.leave();
+    const activeLink = onTools || onWeather || onSky || onExplore || onSpread ? 'tools-link' : onHistory || onAnnual ? 'history-link'
         : onProfile ? 'profile-link' : 'fortune-link';
     for (const link of document.querySelectorAll('.primary-nav a')) {
         if (link.id === activeLink) link.setAttribute('aria-current', 'page');
@@ -206,7 +211,7 @@ function renderRoute() {
     todayView.home(homeSign, homeHref);
     const title = onAnnual ? '年度回顾' : hash === '#tarot' ? '塔罗学习' : onExplore ? '趣味探索' : onSky ? byId('sky-title').textContent : onTools ? '免费测算' : onHistory ? '历史记录' : onProfile ? '个人资料'
         : onBirthday ? '公历生日查星座' : onWeather || onDaily ? byId('reading-title').textContent : '十二星座';
-    document.title = `卜运居 · ${title}`;
+    document.title = '卜运居 · ' + (onSpread ? byId('spread-title').textContent : title);
     if (onBirthday) birthdayInput.max = todayIn(shanghai);
     if (onTools) byId('password-birth').max = todayIn(shanghai);
     if (hash === '#sign-picker') byId('sign-picker').scrollIntoView();
@@ -435,6 +440,8 @@ byId('use-profile-birth').addEventListener('click', () => {
 function fillProfile(data) {
     todayView.restore();
     byId('chart-profile').hidden = !data?.birthDate;
+    byId('romance-profile').hidden = !data?.birthDate ||
+        !!document.querySelector('#romance-modes [data-mode=anniversary][aria-pressed=true]');
     const fields = profileForm.elements;
     fields.nickname.value = data?.nickname || '';
     fields.gender.value = data?.gender || '';
@@ -653,7 +660,29 @@ function onUnauthorized() {
     setSession(null);
 }
 const { preview, closePlans } = setupPreview(byId);
-let exploreView;
+let exploreView, spreadView, spreadMoon;
+byId('moon-spread').onclick = () => { spreadMoon = sky.moonSelection(); };
+async function showSpread(hash) {
+    byId('spread-title').textContent = hash === '#spread' ? '塔罗牌阵' : '塔罗日记';
+    for (const link of document.querySelectorAll('#tarot-room nav a')) {
+        if (link.hash === hash) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+    }
+    const moon = spreadMoon;
+    spreadMoon = null;
+    try {
+        if (!spreadView) {
+            message('spread-status','正在加载牌阵…');
+            const { setupSpreads } = await import('./spreads.js');
+            if (location.hash !== hash) return;
+            spreadView ??= setupSpreads({byId, api, message, preview, todayIn, assistant, getZone:todayView.zone});
+        }
+        spreadView.show(hash,moon);
+    } catch (error) {
+        console.error(error);
+        message('spread-status','牌阵加载失败，请刷新页面重试。','error');
+    }
+}
 async function showExplore(hash) {
     for (const link of document.querySelectorAll('#explore-view nav a')) {
         if (link.hash === hash) link.setAttribute('aria-current', 'page');
@@ -675,12 +704,13 @@ async function showExplore(hash) {
 const bookOptions = { byId, api, message, errorText, getToken: () => session?.accessToken, openLogin, todayIn, onUnauthorized,
     preview, modelAvailable: assistant.modelAvailable, collapseMusic: musicView.collapse, getSign: () => todayView.sign() };
 const sky = setupSky({ byId, api, message, todayIn, getZone: todayView.zone,
+    getReminders: () => reminders, preview,
     getBirthday: () => profile?.birthDate, openDay: (date, zone) => notebook.openDay(date, zone) });
 const notebook = setupNotebook({ ...bookOptions, sky });
 const annual = setupAnnual({ ...bookOptions, getZone: todayView.zone, guestEntries, openDay: notebook.openDay });
 const tasks = setupTasks(bookOptions);
 const compatibilityView = setupCompatibility({ ...bookOptions, assistant, tasks });
-setupReminders({ byId, collapseMusic: musicView.collapse, goToToday: notebook.goToToday, choosePair: tasks.choose });
+const reminders = setupReminders({ byId, collapseMusic: musicView.collapse, goToToday: notebook.goToToday, choosePair: tasks.choose });
 const dailyView = setupDaily({ byId, api, message, todayIn, showFortune, clearFortune,
     getToken: () => session?.accessToken, rememberSign: todayView.rememberSign,
     showGuide(sign) {

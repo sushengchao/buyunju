@@ -1,0 +1,243 @@
+/* V2.5 · Personal transits and synastry */
+.sky-links { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.sky-links .transit-link { background:url('./stars.svg') center/560px,linear-gradient(120deg,#153b50,#151e44); }
+.sky-links .transit-link svg { color:#91f7ee; filter:drop-shadow(0 0 8px #56dbfb80); }
+.sky-links .synastry-link { background:url('./stars.svg') center/560px,linear-gradient(120deg,#3b2862,#191d42); }
+.sky-links .synastry-link svg { color:#e1baff; filter:drop-shadow(0 0 8px #c79eff88); }
+#moon-transits { display:block; width:fit-content; margin:5px auto 0; }
+#sky .sky-heading nav a { padding-inline:14px; }
+#transits, #synastry { overflow-wrap:anywhere; }
+#transit-controls, .orbit-dates, .orbit-inline, .orbit-filters, .orbit-actions, .orbit-key, .orbit-legend {
+    display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+}
+#transit-controls { margin-bottom:18px; }
+#transit-controls input, .orbit-filters select, #orbit-form :is(input:not([type=checkbox]),select) {
+    background:#0e1631; border-color:#43537d; border-radius:11px; font-weight:400;
+}
+#transit-controls input, .orbit-filters select { width:auto; }
+#transit-zone { max-width:230px; }
+#transit-range { margin-left:auto; }
+.orbit-dates { gap:5px; flex-wrap:nowrap; }
+.orbit-dates button, .orbit-swap {
+    border:1px solid #3e4e79; background:#182348; color:#cdd7ff; font-size:22px; width:40px; height:44px;
+    border-radius:10px; flex:none;
+}
+.orbit-dates button:hover, .orbit-swap:enabled:hover { border-color:var(--purple); }
+.orbit-hero {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center;
+    gap:clamp(24px,3vw,46px); padding:clamp(26px,3vw,44px); position:relative; isolation:isolate;
+    border-color:#6874b578; border-radius:24px; overflow:hidden;
+    background:url('./stars.svg') center/680px,radial-gradient(ellipse at 20% 40%,#33378f99,transparent 65%),
+        linear-gradient(120deg,#161e49,#151c40 68%,#171d42);
+}
+.orbit-hero::before {
+    position:absolute; inset:0; content:''; z-index:-1; background:url('./celestial-landscape.webp') center 70%/cover;
+    opacity:.48; mask-image:linear-gradient(95deg,#000,transparent 70%);
+}
+.orbit-art { min-width:0; position:relative; isolation:isolate; }
+.orbit-art::before,.orbit-art::after {
+    content:''; z-index:-1; position:absolute; left:50%; top:47%; width:96%; aspect-ratio:1; border-radius:50%;
+    border:1px solid #ada8ff99; transform:translate(-50%,-50%); box-shadow:0 0 60px #6c59ff77,inset 0 0 25px #7d68de77;
+    background:radial-gradient(#18204fee 20%, #111c46c9 62%, #42399866 75%);
+}
+.orbit-art::after {
+    width:124%; background:none; border-color:#b7c9ff91; transform:translate(-50%,-50%) rotate(-37deg) scaleY(.39);
+    box-shadow:0 0 12px #8d6aff85,inset 0 0 18px #7d68de70;
+}
+.orbit-art svg { display:block; width:100%; font-family:'Segoe UI Symbol','Microsoft YaHei',sans-serif; user-select:none; }
+.orbit-art g { cursor:pointer; outline:0; }
+.orbit-art g circle { stroke-width:1.7; }
+.orbit-art g:is([aria-pressed=true],:hover,:focus-visible) circle {
+    filter:drop-shadow(0 0 8px #c7b2ff); stroke-width:3; fill:#564092;
+}
+.orbit-legend { justify-content:center; color:#bac5df; font-size:13px; margin-top:10px; }
+.orbit-legend span:not(:last-of-type)::before { content:'● '; font-size:10px; vertical-align:2px; }
+.orbit-info { min-width:0; }
+#sky .orbit-info h2 { font-size:clamp(26px,2.7vw,38px); letter-spacing:.05em; margin:6px 0 14px; }
+.orbit-kicker { color:var(--gold); font-size:14px; line-height:1.7; letter-spacing:.06em; }
+.orbit-prose { line-height:1.85; color:#d7e0fa; font-size:15px; margin-top:10px; }
+.orbit-sub { color:#b8c7ef; margin-top:6px; line-height:1.65; font-size:14px; }
+.orbit-focus { margin:22px 0; padding:16px 20px; background:#0d153497; border:1px solid #8e9bfb4f; border-radius:16px; }
+.orbit-focus h3 { font-size:clamp(17px,1.6vw,22px); margin-top:4px; }
+.orbit-info .sky-row h3 { font-size:16px; }
+.orbit-aspects { display:grid; gap:6px; max-height:156px; overflow:auto; margin-top:10px; scrollbar-color:#6768a8 #141c38; }
+.orbit-aspect {
+    border:1px solid transparent; background:#252e568c; border-radius:11px; padding:11px 13px;
+    display:grid; align-items:center; gap:10px; grid-template-columns:44px minmax(0,1fr) auto; text-align:left;
+    color:#dde4ff; font-size:14px;
+}
+.orbit-aspect small { color:#bfc7e7; font-size:13px; }
+.orbit-aspect[aria-pressed=true], .orbit-aspect:hover { background:linear-gradient(110deg,#43388c,#233465); border-color:#9f96fb; }
+.orbit-aspect:focus-visible { outline-offset:-3px; }
+.orbit-inline .muted { flex:1 1 110px; }
+.orbit-inline p { flex-basis:100%; }
+
+/* Comparing two birth charts */
+.orbit-people { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:16px; margin-bottom:18px; }
+.orbit-person {
+    display:flex; align-items:center; gap:16px; padding:16px 22px; text-align:left; border-radius:16px; color:#d6e5ff; font-size:15px;
+    border:1px solid #478aa4; background:linear-gradient(100deg,#153f58,#182440);
+}
+.orbit-person:last-child { border-color:#8468bd; background:linear-gradient(100deg,#3e2e72,#1c2248); }
+.orbit-person strong { font-size:16px; color:#82f4ee; flex:none; }
+.orbit-person:last-child strong { color:#d8c1ff; }
+.orbit-person:hover { border-color:white; }
+.orbit-person small { font-size:15px; margin-left:auto; flex:none; }
+.orbit-swap { border-radius:50%; width:42px; height:42px; }
+.orbit-notes { display:grid; gap:16px; grid-template-columns:repeat(3,minmax(0,1fr)); margin:18px 0; }
+#sky .orbit-notes h2 { margin:6px 0 18px; }
+.orbit-notes article { display:flex; flex-direction:column; }
+.orbit-notes strong { color:#81e9ea; }
+.orbit-notes p + p strong { color:#d5b9ff; }
+.orbit-notes .orbit-sub { margin:15px 0; line-height:1.8; }
+.orbit-notes blockquote { margin:auto 0 0; padding-top:15px; line-height:1.75; border-top:1px solid #4b5381; color:#ece7ff; }
+.orbit-clear { margin:16px 0 6px; }
+.orbit-empty {
+    padding:60px 24px; text-align:center; background:url('./stars.svg') center/560px,radial-gradient(ellipse,#2d2c66,#111933);
+}
+#sky .orbit-empty .muted { margin:14px 0 22px; }
+.orbit-uncertain .sky-row { display:grid; grid-template-columns:1fr auto 1fr; font-size:14px; padding:12px 0; border-bottom:1px solid var(--line); }
+.orbit-uncertain span:first-child { color:#89e5e9; }
+.orbit-uncertain span:last-child { text-align:right; color:#d7bbff; }
+#orbit-form label { display:block; margin:14px 0; }
+#orbit-form .orbit-unknown { display:flex; align-items:center; gap:8px; cursor:pointer; }
+#orbit-unknown { margin:0; width:16px; min-height:16px; }
+#orbit-form .muted { overflow-wrap:anywhere; }
+
+/* Direction changes, calendar and notifications */
+.orbit-stations,.orbit-track { margin-top:18px; }
+.orbit-stations .sky-row,.orbit-track .sky-row { flex-wrap:wrap; }
+.orbit-mercury { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(415px,100%),1fr)); gap:12px; margin:15px 0; }
+.orbit-turn {
+    display:flex; align-items:center; flex-wrap:wrap; gap:14px; border:1px solid #685599;
+    background:url('./stars.svg') center/630px,linear-gradient(120deg,#33295f,#172345); border-radius:16px; padding:16px 20px;
+}
+.orbit-turn + .orbit-turn { background:linear-gradient(120deg,#183952,#162242); border-color:#395f8e; }
+.orbit-symbol { font:36px/1 'Segoe UI Symbol',serif; color:var(--gold); text-shadow:0 0 14px #edc78394; }
+.orbit-more summary { font-size:14px; color:#b8b7ff; padding:7px 0; }
+.orbit-more .sky-row { border-top:1px solid var(--line); padding:7px 0; font-size:14px; }
+.orbit-actions { margin-left:auto; gap:6px 14px; }
+.orbit-actions button[aria-pressed=true] { color:#80eade; }
+.orbit-filters select { min-height:40px; font-size:14px; }
+.orbit-track > .muted,.orbit-stations > .muted { margin-top:10px; }
+.orbit-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); margin:18px 0 10px; gap:6px; }
+.orbit-days > span { font-size:13px; text-align:center; color:#aebcde; padding:3px; }
+.orbit-day {
+    padding:10px; border-radius:12px; color:#dee3ff; font-size:15px; border:1px solid #3b4b78;
+    background:#0e1733a6; display:grid; justify-items:center; gap:7px;
+}
+.orbit-day[aria-pressed=true], .orbit-day:hover { border-color:#b8acff; background:linear-gradient(125deg,#503e9d,#273b84); }
+.orbit-dots { display:flex; gap:4px; min-height:6px; }
+.orbit-key { gap:7px; justify-content:center; font-size:13px; color:#cbd3ed; }
+.orbit-track i { display:inline-block; width:7px; height:7px; border-radius:50%; }
+.orbit-key i:not(:first-child) { margin-left:10px; }
+.orbit-track .aspect { background:#bfa5ff; }
+.orbit-track .station { background:#ffca87; }
+.orbit-track .ingress { background:#71dedb; }
+.orbit-count { min-height:44px; color:#dfe2fc; margin-top:12px; }
+.orbit-rows { max-height:540px; overflow:auto; scrollbar-color:#6768a8 #141c38; }
+.orbit-event {
+    display:grid; grid-template-columns:10px 152px 1fr auto; gap:12px; padding:12px 9px; border-top:1px solid #3a4670;
+    align-items:center; font-size:15px;
+}
+.orbit-event time { color:#c6d1ef; }
+.orbit-jump { border:0; background:none; color:var(--ink); padding:0; text-align:left; }
+.orbit-jump:hover { color:#c5b9ff; }
+.orbit-jump span { display:block; }
+#transit-chart { scroll-margin-top:12px; outline:0; }
+.orbit-event .orbit-sub { margin-top:3px; font-size:13px; }
+#reminder-events { max-height:160px; overflow:auto; }
+#reminder-events .sky-row { font-size:13px; color:#ced9fb; }
+#reminder-events button { flex:none; }
+@media (prefers-reduced-motion:no-preference) {
+    .orbit-art::after { animation:orbit-glow 6s ease-in-out infinite alternate; }
+    .orbit-art g circle { transition:fill .22s; }
+}
+@keyframes orbit-glow { from {opacity:.5} to {opacity:1} }
+@media (max-width:1120px) {
+    #sky .sky-heading nav a { padding-inline:10px; }
+    #romance-modes button { padding:10px 14px; }
+    #transit-controls { gap:9px; }
+    #transit-zone { max-width:170px; }
+    .orbit-hero { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); padding:24px; gap:24px; }
+    .orbit-aspect { padding:10px; gap:6px; grid-template-columns:38px minmax(0,1fr) auto; }
+    .orbit-person { padding:14px; gap:10px; }
+}
+@media (max-width:940px) {
+    .orbit-notes { grid-template-columns:1fr; }
+    #transit-chart .orbit-info { display:contents; }
+    #transit-chart .orbit-info > :is(.orbit-kicker,h2,.orbit-inline) { order:-1; }
+    #transit-chart .orbit-info h2 { margin:0; }
+    #transit-chart .orbit-info .orbit-inline { margin:0 0 8px; }
+    #transit-chart .orbit-focus { margin:0; }
+    #transit-chart .orbit-hero { gap:12px; }
+    .orbit-hero { grid-template-columns:minmax(0,1fr); gap:18px; }
+    .orbit-art { width:min(100%,460px); justify-self:center; }
+    .orbit-hero::before { mask-image:linear-gradient(180deg,#000,transparent 70%); }
+    .orbit-person { display:grid; grid-template-columns:1fr auto; gap:6px; }
+    .orbit-person span { grid-row:2; grid-column:1/-1; font-size:13px; }
+    .orbit-people { gap:10px; }
+    .orbit-filters { gap:8px; }
+    .orbit-filters select { padding-inline:7px; }
+}
+@media (max-width:760px) {
+    .sky-links { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #sky .sky-heading nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); text-align:center; width:100%; }
+    #sky .sky-heading nav a { padding:10px 0; font-size:13px; }
+    #romance-modes { margin-left:0; }
+    .orbit-event { grid-template-columns:8px minmax(0,1fr) auto; gap:5px 10px; padding:10px 3px; }
+    .orbit-event time { grid-column:2; font-size:13px; }
+    .orbit-jump { grid-column:2; }
+    .orbit-event .orbit-actions { grid-column:3; grid-row:1/3; }
+    .orbit-event i { grid-row:1/3; }
+    #transit-range button { padding-inline:12px; }
+    #transit-controls input { min-height:40px; }
+    .orbit-dates button { width:34px; height:40px; }
+    .orbit-hero { padding:20px; border-radius:18px; }
+    .orbit-turn { gap:8px 12px; padding:14px; }
+    .orbit-info .orbit-inline { margin:12px 0; }
+    .orbit-focus { margin:16px 0; }
+    .orbit-track .orbit-day { padding:8px 3px; font-size:13px; }
+}
+@media (max-width:560px) {
+    .sky-links a { flex-direction:column; }
+    .orbit-people { gap:6px; }
+    .orbit-person { padding:10px; gap:4px; border-radius:13px; }
+    .orbit-person strong { font-size:14px; }
+    .orbit-person small { font-size:12px; }
+    .orbit-swap { width:32px; height:32px; font-size:17px; }
+    #transit-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; }
+    #transit-controls input { padding:8px; width:100%; max-width:none; font-size:14px; }
+    #transit-range { width:100%; grid-column:1/-1; }
+    #transit-range button { flex:1; }
+    .orbit-legend { gap:8px; font-size:12px; margin-top:2px; }
+    .orbit-legend button { font-size:12px; }
+    .orbit-hero { padding:16px; }
+    .orbit-focus { padding:14px; }
+    .orbit-focus h3 { font-size:16px; }
+    .orbit-aspect { font-size:13px; }
+    .orbit-aspect small { font-size:12px; }
+    .orbit-prose { font-size:14px; }
+    .orbit-kicker,.orbit-sub { font-size:13px; }
+    .orbit-turn .orbit-actions { margin-left:36px; }
+    .orbit-filters { display:grid; grid-template-columns:1fr 1fr; width:100%; }
+    .orbit-filters .button { grid-column:1/-1; }
+    .orbit-days { gap:4px; }
+    .orbit-dots { gap:2px; }
+    .orbit-key { gap:5px; font-size:12px; }
+    .orbit-event { font-size:13px; }
+    .orbit-actions button { font-size:13px; }
+    .orbit-event .orbit-actions { flex-direction:column; gap:0; align-items:flex-end; }
+}
+@media (max-width:370px) {
+    #sky .sky-heading nav a { font-size:11px; }
+    .orbit-people { grid-template-columns:1fr; }
+    .orbit-swap { justify-self:center; transform:rotate(90deg); }
+    .orbit-hero { padding:12px; }
+    .orbit-aspect { grid-template-columns:auto 1fr; }
+    .orbit-aspect small { grid-column:2; }
+    .orbit-turn .orbit-actions { margin-left:0; }
+    .orbit-dates button { width:25px; }
+    .orbit-track .orbit-day { padding-inline:0; }
+    .orbit-track i { width:5px; height:5px; }
+}

@@ -108,7 +108,7 @@ export function findCards({ group, filter, query }, progress) {
         (!term || [c.name, c.key, groups[c.group], c.up, c.down].some(word => word.includes(term))));
 }
 
-function shuffle(source) {
+export function shuffle(source) {
     const list = source.slice();
     for (let i = list.length - 1; i > 0; --i) {
         const j = Math.floor(Math.random() * (i + 1));
