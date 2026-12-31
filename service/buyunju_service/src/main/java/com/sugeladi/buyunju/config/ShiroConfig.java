@@ -46,6 +46,7 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/assets/**", "anon");
         filterChainDefinitionMap.put(AssistantController.PATH, "anon");
         filterChainDefinitionMap.put(AssistantController.PATH + "/", "anon");
+        filterChainDefinitionMap.put(AssistantController.YI_PATH, "anon");
         filterChainDefinitionMap.put(AuthController.LOGIN_PATH, "anon");
         filterChainDefinitionMap.put(AuthController.LOGIN_PATH + "/", "anon");
         filterChainDefinitionMap.put(AuthController.CAPTCHA_PATH, "anon");

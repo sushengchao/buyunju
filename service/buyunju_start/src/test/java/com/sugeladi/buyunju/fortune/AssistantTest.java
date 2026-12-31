@@ -163,9 +163,19 @@ public class AssistantTest {
             assertTrue(payload.get().toString().contains("阅读"));
             assertFalse(payload.get().toString().contains("never-send"));
             assertFalse(payload.get().toString().contains("摄影"));
+            ObjectNode yi = json.createObjectNode().put("question", "要不要换书桌？")
+                    .put("passage", "井卦，井渫不食").put("room", "never-send");
+            assertEquals(400, api.zhouyi(post(yi)).getStatusCodeValue());
+            assertEquals(200, api.zhouyi(post(yi.put("consent",true))).getStatusCodeValue());
+            assertTrue(payload.get().toString().contains("井渫不食"));
+            assertTrue(payload.get().toString().contains("要不要换书桌"));
+            assertFalse(payload.get().toString().contains("never-send"));
+            assertFalse(payload.get().toString().contains("摄影"));
+            assertEquals("builtin", json.valueToTree(controller.zhouyi(post(yi)).getBody()).path("source").asText());
             AssistantController unavailable = new AssistantController(new AssistantModel(json, url + "/failed",
                     "test-model", "test-key", 1000), service, json);
             assertEquals("fallback", response(unavailable, input).path("source").asText());
+            assertEquals("fallback", json.valueToTree(unavailable.zhouyi(post(yi)).getBody()).path("source").asText());
         } finally {
             stub.stop(0);
         }

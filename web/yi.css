@@ -1,0 +1,136 @@
+/* 易境 shares the star shell. Scope every control and type rule to this feature. */
+#yi,#yi-home{--yg:#f8d398;--ym:#b9bfd7;--yl:#b6bdeb30;--yp:#191c35;color:#f7f3fc;font:15px/1.7 var(--hubtype);overflow-wrap:anywhere}
+#yi[hidden],#yi [hidden]{display:none!important}
+#yi{padding:28px 0 72px;max-width:1110px}
+#yi *,#yi-home *{box-sizing:border-box;min-width:0}
+#yi h1,#yi h2,#yi h3,#yi h4,#yi p{margin:0;color:inherit;letter-spacing:normal;line-height:1.55}
+#yi h1,#yi h2,#yi h3,#yi .y-image,#yi .y-quote p{font-family:var(--hubserif);font-weight:600}
+#yi h1{font-size:32px;line-height:1.25;letter-spacing:.12em}
+#yi h2{font-size:25px}#yi h3{font-size:20px}#yi h4{font-size:16px;color:var(--yg)}
+#yi p{line-height:1.85;color:#e4e5f2}
+#yi small,#yi .y-sub,#yi-home small{font:13px/1.65 var(--hubtype);color:var(--ym);letter-spacing:0}
+#yi .y-heading small,#yi .y-header small,#yi .y-quote small,#yi-home small{color:var(--yg);letter-spacing:.07em}
+#yi a{text-decoration:none;color:inherit}
+#yi .y-header,#yi .y-actions,#yi .y-header nav,#yi .y-combo,#yi-home,#yi-home .y-id,#yi .y-coins{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#yi .y-header,#yi .y-end,#yi-home{justify-content:space-between}
+#yi .y-header{background:none;position:static;margin-bottom:26px;padding:0 0 20px;border:0;border-bottom:1px solid var(--yl)}
+#yi .y-header nav{gap:6px}
+#yi .y-header a,#yi .yb{background:none;font:500 14px/1.5 var(--hubtype);margin:0;color:#dce1ff;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 15px;border:1px solid transparent;border-radius:12px;cursor:pointer;transition:background .15s;touch-action:manipulation}
+#yi .yb{background:#ffffff06;border-color:var(--yl)}
+#yi .yb.active,#yi .y-header [aria-current=page]{color:var(--yg);border-color:#f3cd8c65;background:#f4cc8c13}
+#yi .yb.gold{background:linear-gradient(120deg,#ffe5bb,#eac08c);color:#302032;font-weight:650}
+#yi .yb.link{border:0;background:none;color:var(--yg);padding:5px 1px}
+#yi .yb.danger{color:#ffc4bb;background:#521e32}
+#yi .yb.sample{width:100%;justify-content:space-between;text-align:left}
+#yi :is(.yb,.y-tile,.y-header a,.y-combo):hover,#landing #yi-home a:hover{border-color:#ffd6a599;color:#ffe3b7;background-color:#37324d}
+#yi .yb.gold:hover{color:#392435;filter:brightness(1.07)}
+#yi :focus-visible{outline:2px solid var(--yg);outline-offset:3px}
+#yi .y-panel,#yi .y-hero,#yi .y-tile,#landing #yi-home{border-radius:20px;background:linear-gradient(130deg,#20243f,#161932);border:1px solid var(--yl)}
+#yi #yi-stage,#yi .y-stack,#yi .y-panel,#yi form,#yi .y-story,#yi .y-heading,#yi .y-entries,#yi-dialog[open]{display:grid;gap:17px;align-content:start}
+#yi .y-heading{gap:5px}
+#yi .y-panel,#yi .y-hero{padding:clamp(19px,2.6vw,32px)}
+#yi .y-two,#yi .y-day,#yi .y-grid{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.18fr);gap:20px;align-items:start}
+#yi .y-day{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch}
+#yi .y-grid{grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr))}
+#yi .y-hero{position:relative;display:flex;align-items:center;min-height:370px;background:radial-gradient(circle at 77% 47%,#d89e6229,transparent 43%),linear-gradient(130deg,#25253f,#1c1b33b0),url('assets/stars.svg') center/650px;overflow:hidden;border-color:#ddbe9145}
+#yi .y-story{width:60%;position:relative;z-index:1}
+#yi .y-story h2{font-size:clamp(32px,4vw,50px);color:#ffe2b9;letter-spacing:.07em}
+#yi .y-story .y-image{font:500 20px/1.9 var(--hubserif);color:#faf0dc}
+#yi .y-disc{display:grid;place-items:center;position:relative;width:min(86%,255px);aspect-ratio:1;color:var(--yg);margin:auto;background:radial-gradient(circle,#4e3841,transparent 69%)}
+#yi .y-disc svg{position:absolute;inset:0;width:100%;height:100%}
+#yi .y-hero .y-disc{position:absolute;width:41%;right:2%}
+#yi .y-center{justify-items:center;text-align:center}#yi .y-center .y-actions{justify-content:center}
+#yi .y-practice{align-content:center;background:linear-gradient(135deg,#1b313b,#171e36)}
+#yi .y-quote{padding:15px 18px;border-left:2px solid #e8bc84;border-radius:0 12px 12px 0;background:#f6c6890b}
+#yi .y-quote p{font-size:19px;margin-top:5px;color:#f8dfb9;font-weight:500}
+#yi .y-combo{gap:16px;margin-bottom:10px}
+#yi .y-prose,#yi .y-review{white-space:pre-wrap}
+#yi .y-lines,#yi-home .y-lines{width:48px;aspect-ratio:1;display:grid;grid-template-rows:repeat(6,1fr);gap:9%;color:var(--yg);flex:none}
+#yi .y-disc .y-lines{width:33%}
+#yi .y-lines i,#yi-home .y-lines i,#yi .y-castrows i{background:currentColor;display:block}
+#yi .y-lines .split,#yi-home .y-lines .split,#yi .y-castrows .split{background:linear-gradient(90deg,currentColor 42%,transparent 42%,transparent 58%,currentColor 58%)}
+#yi .y-lines .focus,#yi .y-lines .moving,#yi .y-moving{color:#8de5d5}
+#yi .y-fields{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+#yi label{display:grid;gap:6px;color:var(--ym);font:14px/1.55 var(--hubtype)}
+#yi .y-fields label{flex:1 1 110px}
+#yi .y-fields label:first-child{flex:3 1 210px}
+#yi input:not([type=checkbox]),#yi select,#yi textarea{display:block;width:100%;padding:11px 12px;min-height:44px;border-radius:12px;border:1px solid #9aace94a;background:#10152a;color:#f2f3ff;font:15px/1.5 var(--hubtype);color-scheme:dark}
+#yi textarea{resize:vertical;min-height:80px}
+#yi input::placeholder,#yi textarea::placeholder{color:#959bb5}
+#yi .y-check{display:flex;align-items:center;gap:9px}
+#yi .y-check input{width:18px;height:18px;margin:0;accent-color:#ffce88}
+#yi #yi-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:13px}
+#yi .y-tile{display:flex;align-items:center;gap:18px;padding:18px;border-radius:16px}
+#yi .y-tile h3{font-size:20px}#yi .y-tile span:not(.y-lines){font-size:13px;color:var(--ym)}
+#yi .y-positions{gap:6px}#yi .y-positions .yb{padding:7px 11px}
+#yi .y-castrows{display:grid;gap:8px}
+#yi .y-castrows div{display:grid;grid-template-columns:48px 1fr 96px;align-items:center;gap:14px;padding:8px 12px;border-radius:10px;min-height:46px;background:#0c112862}
+#yi .y-castrows i{height:9px}#yi .y-castrows .empty{height:0;background:none;border-top:1px dashed #cbd2eb52}
+#yi .y-castrows .y-current{color:var(--yg);background:#e9be8d18}
+#yi .y-castrows span{font-size:13px;text-align:right}
+#yi .y-coins{gap:13px;padding:5px 0;color:var(--yg)}
+#yi .y-coins b{display:grid;place-items:center;font:600 21px var(--hubserif);width:53px;aspect-ratio:1;border-radius:50%;border:3px double #f8d399ab;background:radial-gradient(circle,#92633f66,#49302c);color:#ffdfa6}
+@media(prefers-reduced-motion:no-preference){#yi .rolled{animation:yi-flip .4s ease-out both}@keyframes yi-flip{from{transform:rotateY(185deg) translateY(-5px)}to{transform:none}}}
+#yi .y-cells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#yi .y-cells .yb{flex-direction:column;gap:4px;padding:9px 4px;min-height:92px}
+#yi .y-cells small{font-size:12px}
+#yi details{padding-top:10px;border-top:1px solid var(--yl);font:14px/1.75 var(--hubtype)}
+#yi summary{color:#f8d9b0;cursor:pointer;min-height:35px}
+#yi .y-entry{display:block;padding:18px 22px}
+#yi .y-entry>summary{display:flex;align-items:center;gap:16px;list-style:none;flex-wrap:wrap}
+#yi .y-entry>summary:after{content:'＋';color:var(--ym);font-size:20px}
+#yi .y-entry[open]>summary:after{content:'−'}
+#yi .y-entry>summary b{display:block;font-size:17px;color:#fff1da}
+#yi .y-entry>summary strong{margin-left:auto;color:#a4dfd4;font-size:13px}
+#yi .y-entry>summary .y-alert{color:#ffc087}
+#yi .y-entry>:not(summary){margin-top:14px}
+#yi .y-review{background:#0d142977;border-radius:12px;padding:13px}
+#yi [id],#yi details{scroll-margin-top:92px}
+#yi #yi-status{position:fixed;bottom:calc(87px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:40;padding:12px 22px;color:#252333;background:#f2dab1;border-radius:16px;max-width:90%;width:max-content}
+#yi-dialog{width:min(510px,94vw);padding:24px;max-height:86dvh;overflow:auto;margin:auto;border:1px solid var(--yl);border-radius:22px;color:#f7f3fc;background:#1b203b}
+#yi-dialog::backdrop{background:#030415bb;backdrop-filter:blur(4px)}
+#yi-error{color:#ffbaaa}
+#landing #yi-home{padding:17px 24px;margin-top:18px;gap:14px;background:linear-gradient(100deg,#36293e,#1f2240 58%,#20203d);border-color:#e1bc8540}
+#landing #yi-home .y-id{gap:16px;flex:1;flex-wrap:nowrap}
+#landing #yi-home .y-id strong{display:block;font:600 19px/1.6 var(--hubserif);color:#fff1d6}
+
+
+
+
+@media(max-width:940px){#yi .y-header{gap:14px}#yi .y-header nav{width:100%}#yi .y-header a{flex:auto;padding-inline:7px}#yi .y-day{grid-template-columns:1fr}#yi .y-hero{min-height:300px}#yi .y-hero .y-disc{width:36%;right:5%}}
+@media(max-width:780px){
+ #yi{padding:18px 0 34px}
+ #yi .y-header{position:static;gap:13px;padding-bottom:12px;margin-bottom:18px}
+ #yi .y-header>div{display:flex;flex-direction:row-reverse;align-items:center;gap:13px}
+ #yi .y-header h1{font-size:25px}
+ #yi .y-header nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #yi .y-header nav a{font-size:14px;min-height:40px;padding:8px 0;border-radius:10px}
+ #yi .y-header a:not([aria-current]){background:#ffffff06}
+ #yi .y-two{grid-template-columns:minmax(0,1fr);gap:14px}
+ #yi .y-center .y-disc{width:158px}#yi .y-panel,#yi .y-hero{padding:18px}
+ #yi .y-search label:first-child{flex-basis:100%}
+ #yi #yi-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #yi .y-tile{gap:10px;padding:13px 10px}#yi .y-tile .y-lines{width:31px}
+ #yi .y-tile h3{font-size:17px}#yi .y-tile small,#yi .y-tile span:not(.y-lines){font-size:12px}
+ #yi .y-heading h2{font-size:23px}#yi .y-hero .y-disc{right:2%;width:36%;top:24px}
+ #yi .y-story{width:100%;gap:10px}#yi .y-story h2{font-size:31px}
+ #yi .y-story :is(small,h2,.y-image,.y-sub){max-width:63%}
+ #yi .y-story .y-image{font-size:17px;line-height:1.6}
+ #yi .y-hero{min-height:0}#yi .y-story .y-actions{margin-top:12px}
+ #yi .y-actions{gap:7px}#yi .yb{padding:9px 12px}
+ #yi .y-entry{padding:13px}#yi .y-entry .y-lines{width:34px}#yi .y-entry>summary{gap:8px}
+ #yi-dialog{padding:18px}
+ #landing #yi-home{padding:14px}
+ #landing #yi-home .y-id{flex-basis:100%}#landing #yi-home .y-lines{width:41px}
+
+
+
+}
+@media(max-width:375px){
+ #yi .y-castrows div{grid-template-columns:32px 1fr 83px;gap:9px;padding:8px}
+ #yi .y-tile{gap:6px;padding:10px 6px}#yi .y-tile .y-lines{width:26px}
+ #yi .y-tile h3{font-size:16px}#yi .y-actions .yb{padding-inline:9px}
+ #yi .y-header nav a{font-size:13px}#yi .y-story h2{font-size:27px}
+ #yi .y-entry>summary .y-lines{display:none}
+
+}

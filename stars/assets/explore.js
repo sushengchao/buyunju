@@ -9,6 +9,11 @@ function art(code) {
     img.alt = '';
     return img;
 }
+function traitIcon(item) {
+    const icon = make('span', 'trait-icon ' + item.key, item.trait);
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
+}
 function heading(text) {
     const node = make('h2', '', text);
     node.tabIndex = -1;
@@ -79,8 +84,8 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
     function quickLinks() {
         const row = make('div', 'fun-more');
         for (const [href, code, title, detail] of [
-            ['#personality', 'GEMINI', '趣味性格测试', '8 道情境题，看看你更像哪种星元素。'],
-            ['#tarot', 'PISCES', '塔罗学习', '认识 78 张牌，练习正逆位并复习错题。'],
+            ['#chart', 'GEMINI', '个人星盘', '查看太阳、月亮和上升星座。'],
+            ['#moon', 'PISCES', '月相日历', '在日历上查看月亮的盈亏。'],
             ['#quiz', 'SAGITTARIUS', '星座答题', '每轮 10 题，挑战你的星座知识。']
         ]) {
             const link = make('a');
@@ -196,12 +201,12 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
         const panel = make('section', 'fun-hero');
         const copy = make('div', 'fun-copy');
         copy.append(make('p', 'fun-kicker', isTest ? '✦　8 道情境题　·　约 2 分钟' : '✦　每轮 10 题　·　不限时'),
-            heading(isTest ? '你更像哪种星元素？' : '你有多懂十二星座？'),
-            make('p', 'fun-lead', isTest ? '如果周末突然多出半天，你想出门探险，还是留在家里做饭？从日常选择中，找出属于你的元素组合。'
+            heading(isTest ? '做选择时，你最看重什么？' : '你有多懂十二星座？'),
+            make('p', 'fun-lead', isTest ? '如果周末突然多出半天，你想出门探险，还是留在家里做饭？从日常选择中，看看你更常用到行动、规划、创意还是共情。'
                 : '从星座的象征和日期开始，或直接挑战守护星、对宫与星座模式。每题都有解析，答错的题可以单独重练。'));
         if (isTest) {
             const collage = make('div', 'element-art');
-            for (const element of elements) collage.append(art(element.code));
+            for (const element of elements) collage.append(traitIcon(element));
             copy.append(actions(button('开始测试　→', 'button button-primary', () => {
                 test = { index: 0, answers: [] };
                 askPersonality();
@@ -273,7 +278,7 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
     }
     function showPortrait() {
         const { title, reading, tip, leaders, counts } = personality(test.answers);
-        const label = leaders.map(el => el.name).join(' × ');
+        const label = leaders.map(el => el.trait).join(' × ');
         const panel = make('section', 'fun-hero fun-portrait');
         const copy = make('div', 'fun-copy');
         const idea = make('div', 'fun-task');
@@ -282,15 +287,15 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
             actions(button('再测一次', 'button button-outline', () => {
                 test = { index: 0, answers: [] };
                 askPersonality();
-            }), share('趣味性格测试', '我的元素组合是「' + label + '」，这次的称号是「' + title + '」。\n' + reading,
+            }), share('趣味性格测试', '我的选择倾向是「' + label + '」，这次的称号是「' + title + '」。\n' + reading,
                 '仅包含结果与解读，不附带你的具体选项。')));
         const stats = make('div', 'element-stats');
         const icons = make('div', 'element-leaders');
-        for (const item of leaders) icons.append(art(item.code));
+        for (const item of leaders) icons.append(traitIcon(item));
         stats.append(icons, make('h3', '', '你的 ' + questions.length + ' 次选择'));
         elements.forEach((item, i) => {
             const row = make('div', item.key);
-            row.append(make('span', '', item.name + ' · ' + item.trait), metric(counts[i], questions.length, item.name),
+            row.append(make('span', '', item.trait), metric(counts[i], questions.length, item.trait),
                 make('strong', '', counts[i] + ' 次'));
             stats.append(row);
         });
@@ -398,7 +403,7 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
     async function show(hash) {
         clearTimeout(midnight);
         view = hash;
-        $('explore-title').textContent = hash === '#tarot' ? '塔罗学习' : '趣味探索';
+
         if (hash === '#tarot') {
             display();
             note.textContent = '正在加载牌库…';
@@ -424,7 +429,7 @@ export function setupExplore({ byId: $, message, preview, todayIn }) {
             note.textContent = '星卡仅供娱乐。卡册和收藏保存在当前浏览器，同一设备的其他用户也能看到。';
             drawCards();
         } else if (hash === '#personality') {
-            note.textContent = '每题计入一种元素，最高次数并列时展示组合结果。选择仅在本页使用，离开趣味探索即清除。结果仅供娱乐与自我观察。';
+            note.textContent = '每题计入一种选择倾向，次数并列时展示组合结果。答案只用于本次测试。结果仅供娱乐与自我观察。';
             if (!test) intro(true);
             else if (test.index === questions.length) showPortrait();
             else askPersonality();

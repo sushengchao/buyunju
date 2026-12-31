@@ -5,7 +5,7 @@ os.chdir(Path(__file__).resolve().parent.parent)
 tool=Path("tmp/tooling")
 jdk=Path(os.environ.get('QIHENG_JDK',r'E:\dev_all\idea\IntelliJ IDEA 2026.2.1\jbr'))/'bin'
 build=Path("tmp/apk")
-out=Path('output/release-3.1')
+out=Path('output/release-4.0')
 out.mkdir(parents=True,exist_ok=True)
 build.mkdir(parents=True,exist_ok=True)
 platform=next(f for f in [tool/'sdk35.jar',tool/'sdk30.jar',tool/'sdk26.jar',tool/'android.jar',tool/'sdk14.jar'] if f.exists() and zipfile.is_zipfile(f))
@@ -43,7 +43,7 @@ if not store.exists():
  os.environ['QIHENG_SIGN_PASS']=passfile.read_text()
  run(jdk/'keytool','-genkeypair','-alias','trial','-keystore',store,'-storetype','PKCS12','-keyalg','RSA','-keysize','2048','-validity','3650','-dname','CN=QiHeng Local Test','-storepass:env','QIHENG_SIGN_PASS')
 os.environ['QIHENG_SIGN_PASS']=os.environ['BUYUNJU_KEY_PASSWORD'] if official else passfile.read_text()
-apk=out/'Buyunju-3.1-Android.apk'
+apk=out/'Buyunju-4.0-Android.apk'
 run(jdk/'java','-cp',str(build)+os.pathsep+str(tool/'apksig.jar'),'Sign',store,build/'base.apk',apk,os.environ['BUYUNJU_KEY_ALIAS'] if official else 'trial')
 with zipfile.ZipFile(apk) as z:
  assert z.testzip() is None

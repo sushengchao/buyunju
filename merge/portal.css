@@ -4,7 +4,7 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #hubbar{background:#101327ee;color:#f7f6ff;border-bottom:1px solid var(--hubline);position:sticky;top:0;z-index:24;backdrop-filter:blur(18px);font:15px/1.4 var(--hubtype)}
 .hubwrap{width:min(1180px,90%);margin:0 auto}
 #hubbar .hubwrap{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:20px}
-#hubbar a,#landing a,#personal a,#moretools a{text-decoration:none;color:inherit}
+#hubbar a,#landing a,#personal a{text-decoration:none;color:inherit}
 #hubbar .hublogo{display:flex;align-items:center;gap:10px;font:700 25px var(--hubserif);letter-spacing:3px;white-space:nowrap;color:#fff1d8}
 #hubnav{display:flex;gap:clamp(14px,2.6vw,42px);align-items:center}
 #hubnav a{display:flex;gap:7px;align-items:center;color:#c7c8dc;height:72px;white-space:nowrap;position:relative}
@@ -18,21 +18,21 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #hubbar .header-actions svg{width:21px;height:21px}
 #hubbar #assistant-open{color:#dfd7ff}
 #landing,#personal{font:15px/1.6 var(--hubtype);padding:28px 0 42px}
-#landing button,#personal button,#moretools button{font:inherit;cursor:pointer;text-align:left;color:inherit;background:none;border:none;padding:0}
-#landing .lunar{border:1px solid #e9c6fe33;border-radius:24px;background:linear-gradient(90deg,#161224 2%,transparent 60%),url('assets/celestial-landscape.webp') right 36% / 81% auto no-repeat #151224;padding:clamp(32px,4vw,54px) 5%;color:#fff4df;box-shadow:0 18px 60px #03030f44}
+#landing button,#personal button{font:inherit;cursor:pointer;text-align:left;color:inherit;background:none;border:none;padding:0}
+
 #hubdate{color:var(--hubgold);font-size:15px;letter-spacing:1px}
 #landing h1{font:600 clamp(32px,3.45vw,50px)/1.32 var(--hubserif);letter-spacing:.07em;margin:17px 0 12px}
 #landing p{color:#d7cddc;font-size:16px;letter-spacing:.05em;margin:0}
 .hubbuttons{display:flex;align-items:center;gap:14px;margin-top:32px}
 #landing .hubbuttons>*{font:600 15px var(--hubtype);padding:0 24px;min-height:46px;display:inline-flex;gap:9px;align-items:center;justify-content:center;border-radius:30px;color:#fff0d8;border:1px solid #eed5b077;background:#16152880;transition:.18s}
-#landing #myday{background:linear-gradient(115deg,#ffebc7,#edc189);color:#3c2731;border-color:#ffe0ad}
+
 #landing .hubbuttons>*:hover{transform:translateY(-2px);filter:brightness(1.13)}
 .hubheading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 16px}
 #landing h2,#personal h2,#personal h1{display:flex;align-items:center;gap:11px;font:600 21px/1.45 var(--hubtype);margin:0;letter-spacing:.05em}
 #landing h2:before,#personal h2:before{content:'✦';font-size:18px;color:var(--hubgold)}
 #landing .hubheading a,#cloudstate{color:#c3bedc;font-size:14px}
 .hubheading a span,#shelves span{margin-left:5px;font:22px/1 sans-serif;vertical-align:-1px}
-#quick,#moretools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 #quick>*{display:flex;align-items:center;justify-content:space-between;isolation:isolate;position:relative;overflow:hidden}
 #landing #quick>*{background:url('assets/stars.svg') center /560px,linear-gradient(115deg,#192a37,var(--tone));border:1px solid var(--hubline);border-radius:18px;padding:13px 4% 13px 8%;min-height:116px;transition:.18s}
 #landing #quick>*:nth-child(1){--tone:#235454;--art:#9de5cf}
@@ -42,10 +42,10 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #quick .drawing{color:var(--art);width:41%;max-height:94px;filter:drop-shadow(0 5px 8px #05061955)}
 #landing strong,#personal strong{display:block;color:#fff9ee;font-size:18px;letter-spacing:.03em}
 #landing small,#personal small{display:block;color:#c8cbdd;font-size:13px;margin-top:6px}
-#landing #quick>*:hover,#moretools>*:hover{transform:translateY(-3px);border-color:#ffe1b47d}
+#landing #quick>*:hover{transform:translateY(-3px);border-color:#ffe1b47d}
 #overview{display:grid;grid-template-columns:1.85fr 1fr;gap:26px}
 #overview section{min-width:0;display:flex;flex-direction:column}
-#signlist,#draftcard,#shelves section,#profilecard,#moretools>*{background:#191e36d9;border:1px solid var(--hubline);border-radius:19px}
+#signlist,#draftcard,#shelves section,#profilecard{background:#191e36d9;border:1px solid var(--hubline);border-radius:19px}
 #signlist{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 4px;padding:18px 14px;flex:1}
 #signlist a{display:grid;justify-items:center;align-content:center;gap:4px;font-size:14px}
 #signlist img{mix-blend-mode:screen;width:68px;height:68px;object-fit:contain;transition:.2s}
@@ -65,10 +65,10 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
 #shelves section{padding:24px}
 #shelves h2{margin-bottom:16px;font-size:18px}
-#personal #shelves a,#personal #shelves button,#moretools>*{display:flex;align-items:center;justify-content:space-between;padding:14px 0;width:100%;border-top:1px solid var(--hubline)}
+#personal #shelves a,#personal #shelves button{display:flex;align-items:center;justify-content:space-between;padding:14px 0;width:100%;border-top:1px solid var(--hubline)}
 #servicehint{color:var(--hubmuted)}
-#moretools{margin:20px 0}
-#moretools>*{justify-content:center;gap:8px;border-radius:12px;color:#ddd9ff;font-size:14px}
+
+
 #habitat header .wrap{height:56px}
 #habitat #tabs{position:static;display:flex;align-items:center;height:100%;padding:0;flex-direction:row}
 #habitat #tabs button{height:100%;flex-direction:row;margin:0}
@@ -97,9 +97,9 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
  #hubbar .hub-records{font-size:13px}
  #landing,#personal{padding:16px 0 24px}
  .hubwrap{width:92%}
- #landing .lunar{background-size:auto,auto 119%;background-position:center,90% 32%;padding:32px 5%;border-radius:18px}
+
  #landing h1{font-size:30px}
- #quick,#moretools{grid-template-columns:repeat(2,1fr);gap:10px}
+ #quick{grid-template-columns:repeat(2,1fr);gap:10px}
  #overview,#shelves{grid-template-columns:1fr;gap:0}
  #shelves{gap:12px}
  #personal #profilecard{padding:18px 12px;gap:10px}
@@ -115,7 +115,7 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
  #habitat .wrap{width:94%}
 }
 @media(max-width:560px){
- #landing .lunar{padding:26px 5%;background-size:auto,auto 108%;background-position:center,calc(100% + 50px) 32%;background-image:linear-gradient(90deg,#161224cf 0%,transparent 90%),url('assets/celestial-landscape.webp')}
+
  #landing h1{font-size:clamp(19px,5.9vw,30px);letter-spacing:.035em;margin:23px 0 9px;text-shadow:0 2px 12px #201129}
  #hubdate{font-size:12px;letter-spacing:0}
  #landing p{font-size:12px;letter-spacing:0;color:#ede4ea}
@@ -144,7 +144,7 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 
 #hubbar #assistant-open{flex-direction:row;gap:9px}
 #hubbar #assistant-open .ai-orb{width:20px;height:20px}
-#moretools button{background:#191e36d9;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--hubline);padding:14px 0;color:#ddd9ff;font-size:14px}
+
 #draft svg{pointer-events:none;background:#f7f5ec;border-radius:10px}
-@media(max-width:350px){#landing .lunar{background-position:center,calc(100% + 68px) 32%}#landing .hubbuttons>*{padding:0 10px}}
+@media(max-width:350px){#landing .hubbuttons>*{padding:0 10px}}
 #habitat #toast{pointer-events:none} #signlist{isolation:isolate}

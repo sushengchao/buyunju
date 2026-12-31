@@ -188,6 +188,18 @@ public class DailyFortuneEndpointTest {
     }
 
     @Test
+    public void yiGuestRouteRequiresConsentAndWorksWithoutAModel() {
+        java.util.Map<String, Object> preview = new java.util.HashMap<>();
+        preview.put("question", "怎样让家人找到剪刀？");
+        preview.put("passage", "井渫不食");
+        assertEquals(HttpStatus.BAD_REQUEST,
+                http.postForEntity(AssistantController.YI_PATH, preview, String.class).getStatusCode());
+        preview.put("consent", true);
+        JsonNode response = http.postForObject(AssistantController.YI_PATH, preview, JsonNode.class);
+        assertEquals("builtin", response.path("source").asText());
+    }
+
+    @Test
     public void guestsCanAskWithoutSendingAnythingToAModel() {
         JsonNode settings = http.getForObject(AssistantController.PATH, JsonNode.class);
         assertTrue(settings.path("configured").isBoolean());

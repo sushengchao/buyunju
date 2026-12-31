@@ -1,6 +1,6 @@
 export function setupSky(options) {
     const { byId: $, message, getZone } = options;
-    $('tools-sky-links').append(...Array.from($('sky-links').children, node => node.cloneNode(true)));
+
     let chart, lunar, romance, pendingDay, birthday, keepsake, navigation = 0;
     let orbits, pendingOrbit;
     const titles = {chart:'个人星盘', moon:'月相日历', romance:'浪漫星空', transits:'个人行运', synastry:'双人合盘'};

@@ -250,6 +250,7 @@ function palaceDialog(i=4){
  '<p class="sm">'+northExplanation(r)+'</p>'+nineTable(r,whole,true,i)+
  '<div class="detail"><b>'+(r.confirmed?c.trigram+' · '+c.element:'第 '+(i+1)+' 格')+'　'+esc(c.things.join('、')||'未放置物件')+'</b><p>'+(r.confirmed||i===4?c.advice:'可先检查这里是否有遮挡、重叠或不便取用的物件。')+'</p>'+
  c.flags.map(j=>btn('issue:'+j,'查看批注 '+(j+1)+'　'+issues(r)[j].title+ico('ChevronRight',14),'text')).join('')+'</div>'+
+ (window.YiApp?btn('yiPalace:'+i,'周易 · 看这一宫的生活建议','button full'):'')+
  '<p class="sm">九等分以图纸外框为准，按'+(whole?'房间':'家具与门窗')+'中心归格。跨格物件只计一次。文化含义与布局评分分开。</p>'+
  (whole?'<div class="scanMap">'+zoneArt(r.floor,'',r.floor.active,true)+'</div>':btn('overlay',nine?'关闭九宫叠图':'叠加到平面图','button full green')))
 }
@@ -369,6 +370,7 @@ function studioAction(a,arg){
  }
  case 'useZone':useZone();break
  case 'palace':wholeNine=false;palaceDialog();break
+ case 'yiPalace':popup.close();window.YiApp.palace(index,wholeNine);break
  case 'scope':wholeNine=!!index;palaceDialog();break
  case 'cell':palaceDialog(index);break
  case 'northNine':modal('设置北向','<p>从图纸上方顺时针转到正北的角度。北在右侧填 90°，北在上方填 0°。请依据北箭头或现场测量。</p>'+field('palNorth','角度 °',room.north,0,359)+btn('applyNorth','更新九宫','button green full'));break

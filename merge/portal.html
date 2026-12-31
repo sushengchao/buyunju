@@ -7,13 +7,33 @@
  </div>
 </div>
 <main class="hubwrap" id="landing">
- <section class="lunar">
-  <div id="hubdate"></div>
-  <h1>观星知己，安居有方</h1>
-  <p>读懂今日星象，找到家中舒适的角落。</p>
-  <div class="hubbuttons"><a id="myday" href="#fortune">今日运势</a><button data-enter="film">走拍我家</button></div>
+ <section class="sky-stage" aria-label="主要功能">
+  <div class="sky-banner">
+   <a id="hubdate" href="#moon" title="打开月相日历"></a>
+   <h1>观星 · 安居 · 问易</h1>
+   <button id="home-find" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>搜星盘、九宫、六十四卦<span>Ctrl K</span></button>
+  </div>
+  <div class="gate-list">
+   <section class="gate cosmic">
+    <a class="gate-main" href="#fortune"><span class="sky-art" id="orbit-art"></span><span><strong>星座问答</strong><small>星座解析 · 关系合盘</small></span></a>
+    <button id="gate-ask" type="button">问小卜</button>
+   </section>
+   <section class="gate dwelling">
+    <a class="gate-main" href="#space"><span class="sky-art" id="house-art"></span><span><strong>家居风水</strong><small>户型分析 · 三维试摆</small></span></a>
+    <button data-enter="film" type="button">走拍我家</button>
+   </section>
+   <section class="gate divining">
+    <a class="gate-main" href="#yi"><span class="sky-art" id="bagua-art"></span><span><strong>周易卜卦</strong><small>六十四卦 · 爻辞解读</small></span></a>
+    <a href="#yi?tab=cast">起一卦</a>
+   </section>
+  </div>
  </section>
- <div class="hubheading"><h2>常用工具</h2><a href="#tools">全部工具 <span>›</span></a></div>
+ <div class="hubheading"><h2>今日速览</h2><a href="#moon">月相日历 <span>›</span></a></div>
+ <div id="dayline">
+  <section id="sky-today"><a id="myday" href="#fortune">今日运势</a><a href="#sign-picker" id="change-sign">选星座</a></section>
+  <section id="yi-home" aria-label="每日一卦"></section>
+ </div>
+ <div class="hubheading"><h2>常用工具</h2><button type="button" id="all-tools" aria-haspopup="dialog">全部工具 <span>›</span></button></div>
  <div id="quick"></div>
  <div id="overview">
   <section><div class="hubheading"><h2>十二星座</h2><a href="#birthday">查我的星座 <span>›</span></a></div>
@@ -27,6 +47,7 @@
   </section>
  </div>
 </main>
+<main id="yi" class="hubwrap" hidden></main>
 <main id="personal" class="hubwrap" hidden>
  <div class="hubheading"><h1>我的</h1><span id="cloudstate"></span></div>
  <section id="profilecard"></section>

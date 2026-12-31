@@ -4,7 +4,7 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #hubbar{background:#101327ee;color:#f7f6ff;border-bottom:1px solid var(--hubline);position:sticky;top:0;z-index:24;backdrop-filter:blur(18px);font:15px/1.4 var(--hubtype)}
 .hubwrap{width:min(1180px,90%);margin:0 auto}
 #hubbar .hubwrap{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:20px}
-#hubbar a,#landing a,#personal a,#moretools a{text-decoration:none;color:inherit}
+#hubbar a,#landing a,#personal a{text-decoration:none;color:inherit}
 #hubbar .hublogo{display:flex;align-items:center;gap:10px;font:700 25px var(--hubserif);letter-spacing:3px;white-space:nowrap;color:#fff1d8}
 #hubnav{display:flex;gap:clamp(14px,2.6vw,42px);align-items:center}
 #hubnav a{display:flex;gap:7px;align-items:center;color:#c7c8dc;height:72px;white-space:nowrap;position:relative}
@@ -18,21 +18,21 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #hubbar .header-actions svg{width:21px;height:21px}
 #hubbar #assistant-open{color:#dfd7ff}
 #landing,#personal{font:15px/1.6 var(--hubtype);padding:28px 0 42px}
-#landing button,#personal button,#moretools button{font:inherit;cursor:pointer;text-align:left;color:inherit;background:none;border:none;padding:0}
-#landing .lunar{border:1px solid #e9c6fe33;border-radius:24px;background:linear-gradient(90deg,#161224 2%,transparent 60%),url('assets/celestial-landscape.webp') right 36% / 81% auto no-repeat #151224;padding:clamp(32px,4vw,54px) 5%;color:#fff4df;box-shadow:0 18px 60px #03030f44}
+#landing button,#personal button{font:inherit;cursor:pointer;text-align:left;color:inherit;background:none;border:none;padding:0}
+
 #hubdate{color:var(--hubgold);font-size:15px;letter-spacing:1px}
 #landing h1{font:600 clamp(32px,3.45vw,50px)/1.32 var(--hubserif);letter-spacing:.07em;margin:17px 0 12px}
 #landing p{color:#d7cddc;font-size:16px;letter-spacing:.05em;margin:0}
 .hubbuttons{display:flex;align-items:center;gap:14px;margin-top:32px}
 #landing .hubbuttons>*{font:600 15px var(--hubtype);padding:0 24px;min-height:46px;display:inline-flex;gap:9px;align-items:center;justify-content:center;border-radius:30px;color:#fff0d8;border:1px solid #eed5b077;background:#16152880;transition:.18s}
-#landing #myday{background:linear-gradient(115deg,#ffebc7,#edc189);color:#3c2731;border-color:#ffe0ad}
+
 #landing .hubbuttons>*:hover{transform:translateY(-2px);filter:brightness(1.13)}
 .hubheading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 16px}
 #landing h2,#personal h2,#personal h1{display:flex;align-items:center;gap:11px;font:600 21px/1.45 var(--hubtype);margin:0;letter-spacing:.05em}
 #landing h2:before,#personal h2:before{content:'✦';font-size:18px;color:var(--hubgold)}
 #landing .hubheading a,#cloudstate{color:#c3bedc;font-size:14px}
 .hubheading a span,#shelves span{margin-left:5px;font:22px/1 sans-serif;vertical-align:-1px}
-#quick,#moretools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 #quick>*{display:flex;align-items:center;justify-content:space-between;isolation:isolate;position:relative;overflow:hidden}
 #landing #quick>*{background:url('assets/stars.svg') center /560px,linear-gradient(115deg,#192a37,var(--tone));border:1px solid var(--hubline);border-radius:18px;padding:13px 4% 13px 8%;min-height:116px;transition:.18s}
 #landing #quick>*:nth-child(1){--tone:#235454;--art:#9de5cf}
@@ -42,10 +42,10 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #quick .drawing{color:var(--art);width:41%;max-height:94px;filter:drop-shadow(0 5px 8px #05061955)}
 #landing strong,#personal strong{display:block;color:#fff9ee;font-size:18px;letter-spacing:.03em}
 #landing small,#personal small{display:block;color:#c8cbdd;font-size:13px;margin-top:6px}
-#landing #quick>*:hover,#moretools>*:hover{transform:translateY(-3px);border-color:#ffe1b47d}
+#landing #quick>*:hover{transform:translateY(-3px);border-color:#ffe1b47d}
 #overview{display:grid;grid-template-columns:1.85fr 1fr;gap:26px}
 #overview section{min-width:0;display:flex;flex-direction:column}
-#signlist,#draftcard,#shelves section,#profilecard,#moretools>*{background:#191e36d9;border:1px solid var(--hubline);border-radius:19px}
+#signlist,#draftcard,#shelves section,#profilecard{background:#191e36d9;border:1px solid var(--hubline);border-radius:19px}
 #signlist{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 4px;padding:18px 14px;flex:1}
 #signlist a{display:grid;justify-items:center;align-content:center;gap:4px;font-size:14px}
 #signlist img{mix-blend-mode:screen;width:68px;height:68px;object-fit:contain;transition:.2s}
@@ -65,10 +65,10 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 #shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
 #shelves section{padding:24px}
 #shelves h2{margin-bottom:16px;font-size:18px}
-#personal #shelves a,#personal #shelves button,#moretools>*{display:flex;align-items:center;justify-content:space-between;padding:14px 0;width:100%;border-top:1px solid var(--hubline)}
+#personal #shelves a,#personal #shelves button{display:flex;align-items:center;justify-content:space-between;padding:14px 0;width:100%;border-top:1px solid var(--hubline)}
 #servicehint{color:var(--hubmuted)}
-#moretools{margin:20px 0}
-#moretools>*{justify-content:center;gap:8px;border-radius:12px;color:#ddd9ff;font-size:14px}
+
+
 #habitat header .wrap{height:56px}
 #habitat #tabs{position:static;display:flex;align-items:center;height:100%;padding:0;flex-direction:row}
 #habitat #tabs button{height:100%;flex-direction:row;margin:0}
@@ -97,9 +97,9 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
  #hubbar .hub-records{font-size:13px}
  #landing,#personal{padding:16px 0 24px}
  .hubwrap{width:92%}
- #landing .lunar{background-size:auto,auto 119%;background-position:center,90% 32%;padding:32px 5%;border-radius:18px}
+
  #landing h1{font-size:30px}
- #quick,#moretools{grid-template-columns:repeat(2,1fr);gap:10px}
+ #quick{grid-template-columns:repeat(2,1fr);gap:10px}
  #overview,#shelves{grid-template-columns:1fr;gap:0}
  #shelves{gap:12px}
  #personal #profilecard{padding:18px 12px;gap:10px}
@@ -115,7 +115,7 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
  #habitat .wrap{width:94%}
 }
 @media(max-width:560px){
- #landing .lunar{padding:26px 5%;background-size:auto,auto 108%;background-position:center,calc(100% + 50px) 32%;background-image:linear-gradient(90deg,#161224cf 0%,transparent 90%),url('assets/celestial-landscape.webp')}
+
  #landing h1{font-size:clamp(19px,5.9vw,30px);letter-spacing:.035em;margin:23px 0 9px;text-shadow:0 2px 12px #201129}
  #hubdate{font-size:12px;letter-spacing:0}
  #landing p{font-size:12px;letter-spacing:0;color:#ede4ea}
@@ -144,9 +144,9 @@ html:not(.habitat) body{background:radial-gradient(ellipse at 50% 0,#1d2041,tran
 
 #hubbar #assistant-open{flex-direction:row;gap:9px}
 #hubbar #assistant-open .ai-orb{width:20px;height:20px}
-#moretools button{background:#191e36d9;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--hubline);padding:14px 0;color:#ddd9ff;font-size:14px}
+
 #draft svg{pointer-events:none;background:#f7f5ec;border-radius:10px}
-@media(max-width:350px){#landing .lunar{background-position:center,calc(100% + 68px) 32%}#landing .hubbuttons>*{padding:0 10px}}
+@media(max-width:350px){#landing .hubbuttons>*{padding:0 10px}}
 #habitat #toast{pointer-events:none} #signlist{isolation:isolate}
 
 /* Shared shell, controls and reading surfaces */
@@ -262,3 +262,128 @@ html.habitat{--ink:#252940;--muted:#646c82;--line:#e0e2ef;--green:#55469d;--lite
 #hubbar .header-actions #assistant-open{width:auto!important;min-width:max-content;flex:none;margin-right:4px}
 @media(max-width:370px){#hubbar .header-actions button{min-width:28px}#hubbar #assistant-open{margin-right:0}}
 @media(max-width:335px){#hubbar #assistant-open .ai-orb{display:none}}
+
+/* Six destinations, with the same names and sequence on both layouts. */
+#hubnav{gap:clamp(16px,1.9vw,30px)}
+#hubnav a{min-width:0;flex-shrink:0}
+@media(min-width:821px) and (max-width:1200px){
+ #hubbar .hubwrap{gap:10px;width:95%}
+ #hubnav{gap:clamp(13px,1.6vw,20px)}
+ #hubnav a{font-size:14px}
+ #hubnav a svg{display:none}
+ #hubbar .header-actions{gap:10px}
+ #hubbar .hublogo{gap:6px;font-size:22px}
+ #hubbar #account-button{padding-inline:10px}
+}
+@media(min-width:821px) and (max-width:930px){
+ #hubbar .hublogo{font-size:19px;letter-spacing:1px}
+ #hubbar .hublogo img{width:30px}
+ #hubbar #account-button{padding-inline:8px}
+ #hubbar .header-actions{gap:7px}
+}
+@media(max-width:820px){
+ #hubnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+ #hubnav a{width:100%;font-size:clamp(11px,3.05vw,13px);gap:5px;letter-spacing:0}
+ #hubnav a[aria-current=page]{background:linear-gradient(180deg,#ffcc7e12,transparent 80%)}
+ #hubnav svg{height:21px;width:21px}
+}
+#landing .sky-stage{position:relative;isolation:isolate;padding:0 clamp(16px,2.25vw,34px)}
+.sky-stage::before{content:"";z-index:-1;position:absolute;inset:0 0 8%;border-radius:26px;background:linear-gradient(0deg,#0a0e20 0%,transparent 57%),linear-gradient(90deg,#121429 2%,#1616307d 44%,transparent 70%),url('assets/celestial-landscape.webp') right 37% / 79% auto no-repeat #151529;box-shadow:inset 0 1px 1px #d7d0ff30}
+.sky-banner{padding:30px 14px 25px}
+#landing #hubdate{display:inline-block;color:#f7d7ac;font:14px/1.6 var(--hubtype);letter-spacing:.03em}
+#landing .sky-banner h1{margin:10px 0 18px;letter-spacing:.11em;font-size:clamp(28px,2.8vw,42px);line-height:1.35;text-shadow:0 2px 14px #040512;color:#fff4e6}
+#landing #home-find{display:flex;align-items:center;gap:10px;padding:0 14px;height:44px;font-size:14px;max-width:100%;width:355px;border:1px solid #c3ceff45;border-radius:30px;color:#d8d6ed;background:#11152c9c;backdrop-filter:blur(14px)}
+#home-find svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+#home-find span{margin-left:auto;padding:1px 6px;border-radius:5px;font-size:12px;border:1px solid #ffffff3b}
+#landing #home-find:hover{border-color:#e9d9ffb3;color:white}
+.gate-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
+.gate{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;color:var(--light);background:radial-gradient(ellipse at 22% 21%,var(--wash),transparent 76%),linear-gradient(140deg,var(--base),#13182dee);box-shadow:inset 0 1px 0 #ffffff15,0 12px 30px #080a1a60;border:1px solid var(--edge);transition:transform .24s,border-color .24s}
+.gate::before{position:absolute;content:"";inset:0;background:url('assets/stars.svg') 35% 20%/410px auto;z-index:-1;opacity:.75}
+.cosmic{--light:#c6baff;--edge:#aa96fb63;--wash:#7165dd59;--base:#2a2557}
+.dwelling{--light:#9af4ed;--edge:#62cabe63;--wash:#269d9e4d;--base:#103842}
+.divining{--light:#ffcf88;--edge:#ffca8063;--wash:#bd79444f;--base:#482e39}
+#landing .gate-main{color:var(--light);display:flex;align-items:center;padding:10px 5%;gap:5%;min-height:130px;position:relative}
+#landing .gate-main:focus-visible,#landing .gate>:last-child:focus-visible{outline-offset:-5px}
+#landing .gate-main strong{font:600 clamp(21px,1.84vw,29px)/1.4 var(--hubserif);color:#fff8eb;letter-spacing:.055em}
+#landing .gate-main small{font-size:clamp(12px,1vw,14px);line-height:1.5;color:var(--light);margin-top:6px}
+.sky-art{display:block;width:46%;max-width:162px;flex:none;transition:transform .4s}
+.sky-art svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 6px var(--wash))}
+.sky-art .rim{animation:orbit40 96s linear infinite}
+.sky-art .glint{filter:drop-shadow(0 0 6px currentColor)}
+@keyframes orbit40{to{transform:rotate(360deg)}}
+#landing .gate>:last-child{margin:0 6%;width:88%;min-height:48px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--edge);font:500 15px var(--hubtype);color:var(--light)}
+#landing .gate>:last-child::after{content:'⟶';font:20px/1 sans-serif;transition:transform .2s}
+@media(hover:hover){
+ .gate:hover{border-color:var(--light);transform:translateY(-3px)}
+ .gate-main:hover .sky-art{transform:scale(1.065)}
+ #landing .gate>:last-child:hover{color:white}
+ #landing .gate>:last-child:hover::after{transform:translateX(3px)}
+}
+.gate:active{border-color:var(--light)}
+#dayline{display:grid;grid-template-columns:1fr 1.32fr;gap:16px}
+#landing #dayline section{display:flex;align-items:center;padding:12px 20px;min-height:90px;border-radius:18px;gap:10px;margin:0;flex-wrap:nowrap;background:linear-gradient(125deg,#282747,#151d38);border:1px solid #c5c7ff32}
+#landing #dayline #yi-home{background:linear-gradient(120deg,#35283e,#1d203b);border-color:#efc58b40}
+#landing #dayline section>a:first-child{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+#landing #dayline section>a:last-child{font-size:13px;padding:10px 13px;border-radius:14px;white-space:nowrap;border:1px solid #e6e8ff35;color:#e3e3f9}
+#landing #dayline section>a:last-child:hover,#landing #dayline #yi-home .pending{background:#fcd69c;color:#291c33}
+#landing #dayline section>a:first-child:hover{background:none}
+#landing #dayline section>a:first-child:hover strong{color:var(--hubgold)}
+#landing #dayline small{margin:0;font:13px/1.6 var(--hubtype);letter-spacing:.06em}
+#landing #dayline strong{font:600 18px/1.55 var(--hubserif);letter-spacing:.02em;overflow-wrap:anywhere}
+@media(min-width:961px){#landing .sky-stage{padding-inline:0}.sky-banner{padding-inline:4%}}
+#myday svg,#myday img{height:46px;width:46px;border-radius:50%;color:#c3bcff}
+#myday svg{padding:7px;background:#b9bcff1c}
+#myday img{mix-blend-mode:screen}
+#landing #dayline .y-lines{width:38px;margin-inline:4px}
+@media(max-width:960px){
+ #landing .gate-main{flex-direction:column;padding:10px 5px 14px;text-align:center;gap:5px}
+ .sky-art{width:58%;max-width:130px}
+ #landing #dayline section{padding-inline:12px}
+}
+@media(max-width:760px){
+ #landing .sky-stage{padding:0}
+ .sky-stage::before{inset:0 0 8%;background-size:auto,auto,auto 107%;background-position:center,center,84% 20%}
+ .sky-banner{padding:23px 18px 22px}
+ #landing .sky-banner h1{font-size:26px}
+ #landing #home-find{width:246px;font-size:13px;gap:7px}
+ #home-find span{display:none}
+ .gate-list{gap:10px}
+ #dayline{grid-template-columns:1fr;gap:10px}
+ #landing #dayline section{padding:10px 15px;min-height:76px}
+ #landing #dayline strong{font-size:17px}
+ #landing #dayline section>a:first-child{gap:11px}
+}
+@media(max-width:560px){
+ #landing{padding-top:12px}
+ .sky-stage::before{background-size:auto,auto,auto 89%;background-position:center,center,calc(100% + 70px) -23px;border-radius:18px}
+ .sky-banner{padding:17px 14px 18px}
+ #landing #hubdate{font-size:11px;letter-spacing:0}
+ #landing .sky-banner h1{font-size:clamp(19px,5.5vw,25px);letter-spacing:.05em;margin:8px 0 13px}
+ #landing #home-find{width:210px;font-size:12px;height:40px;padding-inline:12px}
+ .gate-list{gap:8px}
+ .gate{border-radius:16px}
+ #landing .gate-main{padding:7px 1px 9px;gap:1px;min-height:0}
+ .sky-art{width:85%}
+ #landing .gate-main small{display:none}
+ #landing .gate-main strong{font:600 clamp(15px,4vw,19px)/1.7 var(--hubtype);letter-spacing:.02em}
+ #landing .gate>:last-child{font-size:13px;min-height:43px;justify-content:center;gap:5px}
+ #landing .gate>:last-child::after{content:'›';font-size:16px}
+ #landing #dayline section>a:last-child{padding:10px 12px;font-size:12px}
+ #landing #dayline small{font-size:12px}
+ #landing #dayline section{border-radius:15px}
+}
+@media(max-width:365px){
+ #landing #dayline strong{font-size:15px;text-wrap:balance}
+ #landing #dayline section{padding-inline:10px}
+ #landing #dayline section>a:first-child{gap:7px}
+ #landing #dayline section>a:last-child{padding-inline:8px}
+ .gate-list{gap:6px}
+ .sky-stage::before{background-position:center,center,calc(100% + 49px) -16px}
+ #landing .sky-banner h1{font-size:18px;letter-spacing:0}
+ #landing #home-find{width:184px;font-size:11px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.sky-art .rim{animation:none}.sky-art{transition:none}}
+#landing #all-tools{font-size:14px;color:#c3bedc;padding:9px 0}
+#landing #all-tools span{margin-left:5px;font:22px/1 sans-serif;vertical-align:-1px}
+#landing #all-tools:hover{color:var(--hubgold)}
+@media(max-width:560px){#landing #all-tools{font-size:12px;padding:6px 0}}

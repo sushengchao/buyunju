@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101328"><meta name="description" content="卜运居，星座日历、家居布局、实景走拍与生活手记。">
+<meta name="theme-color" content="#101328"><meta name="description" content="卜运居 4.0，星座问答、家居风水、周易卜卦与生活手记。">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.png"><link media="not all" data-skin="space" rel="stylesheet" href="style.css"><link media="not all" data-skin="space" rel="stylesheet" href="review.css">
-<link media="not all" data-skin="space" rel="stylesheet" href="stage.css"><link media="not all" data-skin="space" rel="stylesheet" href="room.css"><title>卜运居</title><link data-skin="stars" rel="stylesheet" href="assets/star.css"><link rel="stylesheet" href="portal.css"></head>
+<link media="not all" data-skin="space" rel="stylesheet" href="stage.css"><link media="not all" data-skin="space" rel="stylesheet" href="room.css"><title>卜运居</title><link data-skin="stars" rel="stylesheet" href="assets/star.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="yi.css"></head>
 <body><div id="hubbar" role="banner">
  <div class="hubwrap">
   <a href="#home" class="hublogo"><img width="40" height="40" src="assets/star.svg" alt="">卜运居</a>
@@ -27,13 +27,33 @@
  </div>
 </div>
 <main class="hubwrap" id="landing">
- <section class="lunar">
-  <div id="hubdate"></div>
-  <h1>观星知己，安居有方</h1>
-  <p>读懂今日星象，找到家中舒适的角落。</p>
-  <div class="hubbuttons"><a id="myday" href="#fortune">今日运势</a><button data-enter="film">走拍我家</button></div>
+ <section class="sky-stage" aria-label="主要功能">
+  <div class="sky-banner">
+   <a id="hubdate" href="#moon" title="打开月相日历"></a>
+   <h1>观星 · 安居 · 问易</h1>
+   <button id="home-find" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>搜星盘、九宫、六十四卦<span>Ctrl K</span></button>
+  </div>
+  <div class="gate-list">
+   <section class="gate cosmic">
+    <a class="gate-main" href="#fortune"><span class="sky-art" id="orbit-art"></span><span><strong>星座问答</strong><small>星座解析 · 关系合盘</small></span></a>
+    <button id="gate-ask" type="button">问小卜</button>
+   </section>
+   <section class="gate dwelling">
+    <a class="gate-main" href="#space"><span class="sky-art" id="house-art"></span><span><strong>家居风水</strong><small>户型分析 · 三维试摆</small></span></a>
+    <button data-enter="film" type="button">走拍我家</button>
+   </section>
+   <section class="gate divining">
+    <a class="gate-main" href="#yi"><span class="sky-art" id="bagua-art"></span><span><strong>周易卜卦</strong><small>六十四卦 · 爻辞解读</small></span></a>
+    <a href="#yi?tab=cast">起一卦</a>
+   </section>
+  </div>
  </section>
- <div class="hubheading"><h2>常用工具</h2><a href="#tools">全部工具 <span>›</span></a></div>
+ <div class="hubheading"><h2>今日速览</h2><a href="#moon">月相日历 <span>›</span></a></div>
+ <div id="dayline">
+  <section id="sky-today"><a id="myday" href="#fortune">今日运势</a><a href="#sign-picker" id="change-sign">选星座</a></section>
+  <section id="yi-home" aria-label="每日一卦"></section>
+ </div>
+ <div class="hubheading"><h2>常用工具</h2><button type="button" id="all-tools" aria-haspopup="dialog">全部工具 <span>›</span></button></div>
  <div id="quick"></div>
  <div id="overview">
   <section><div class="hubheading"><h2>十二星座</h2><a href="#birthday">查我的星座 <span>›</span></a></div>
@@ -47,6 +67,7 @@
   </section>
  </div>
 </main>
+<main id="yi" class="hubwrap" hidden></main>
 <main id="personal" class="hubwrap" hidden>
  <div class="hubheading"><h1>我的</h1><span id="cloudstate"></span></div>
  <section id="profilecard"></section>
@@ -57,7 +78,7 @@
 <dialog id="finder" aria-labelledby="finderLabel">
  <div class="finderbox">
   <div class="found-head"><h2 id="finderLabel">查找功能</h2><button id="exitFinder" aria-label="关闭搜索">×</button></div>
-  <input id="toolquery" aria-label="关键词" type="search" autocomplete="off" maxlength="50" placeholder="搜索功能，例如户型、配对、日记">
+  <input id="toolquery" aria-label="关键词" type="search" autocomplete="off" maxlength="50" placeholder="搜工具、卦名或原句，如九宫、井九三、潜龙勿用">
   <div id="found" aria-live="polite"></div>
  </div>
 </dialog>
@@ -70,7 +91,8 @@
    <button type="button" id="clearTools">清除最近使用的工具</button>
    <h3>联网与分享</h3><p>服务版会将查询提交到所连接的卜运居服务。登录后账号资料和日记等由该服务保存。查询实时天气时，服务会向天气供应商查询位置与天气。小卜启用在线模型时会向配置的模型发送问题及选中的上下文。分享前请确认内容，导出的三维文件可能包含住宅影像。</p>
    <h3>使用范围</h3><p>星座与风水内容供娱乐、文化体验和自我观察。模型及尺寸为估算，移动家具或施工前请核对实物尺寸、承重与通行空间。</p>
-   <small>卜运居 3.1.0 · 星座与家居</small>
+   <h3>周易与行动</h3><p>收藏和主动保存的问卦记录只在本机保存。共用设备上的使用者可以查看，支持在周易记录中删除。在线问易须先确认发送内容，不会附带照片和日记。</p>
+   <small>卜运居 4.0.0 · 星座、周易与家居</small>
   </div>
  </div>
 </dialog>
@@ -82,6 +104,7 @@
   <button type="button" id="goService">重新检测</button></div>
  </div>
 </dialog>
+
 
 <div class="site-layout">
 <main id="cosmos" hidden>
@@ -109,7 +132,7 @@
             </div>
         </section>
 
-        <nav id="sky-links" class="sky-links" aria-label="星盘、行运、合盘、月相与趣味探索">
+        <nav id="sky-links" class="sky-links" aria-label="星盘、行运、合盘、月相与每日星卡">
             <a href="#chart">
                 <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="22" stroke-dasharray="1 3.6"/>
                     <path d="M30 12 45.6 39 14.4 39ZM30 48 14.4 21 45.6 21Z"/><path d="M30 20Q31 29 40 30Q31 31 30 40Q29 31 20 30Q29 29 30 20" fill="currentColor"/></svg>
@@ -148,7 +171,7 @@
                         <circle cx="35" cy="29" r="9" stroke-dasharray="1 3"/>
                     </g>
                 </svg>
-                <span><strong>趣味探索</strong><small>抽卡 · 性格 · 答题</small></span>
+                <span><strong>每日星卡</strong><small>抽卡 · 寄语 · 收藏</small></span>
             </a>
         </nav>
         <section id="home-dashboard" class="home-dashboard" aria-labelledby="home-dashboard-title" hidden>
@@ -191,8 +214,8 @@
             <nav class="plan-links" aria-label="日常记录">
                 <a href="#history"><span aria-hidden="true">✧</span>一周回顾</a>
                 <a href="#annual"><span aria-hidden="true">◈</span>年度回顾</a>
-                <a href="#tarot"><span aria-hidden="true">♢</span>塔罗学习</a>
-                <a href="#spread"><span aria-hidden="true">✧</span>塔罗牌阵</a>
+                <a href="#quiz"><span aria-hidden="true">✦</span>星座答题</a>
+                <a href="#weather"><span aria-hidden="true">☼</span>天气测算</a>
                 <button type="button" data-choose-pair><span aria-hidden="true">∞</span>每日双人小任务</button>
                 <button type="button" data-reminders><span aria-hidden="true">◷</span>提醒设置</button>
             </nav>
@@ -274,7 +297,7 @@
         <section id="reading" class="reading" aria-labelledby="reading-title" hidden>
             <div class="section-heading">
                 <h2 id="reading-title" tabindex="-1">星座运势</h2>
-                <a id="reading-back" class="text-button" href="#tools">返回免费测算</a>
+                <a id="reading-back" class="text-button" href="#fortune">返回星座问答</a>
             </div>
             <div class="reading-grid">
                 <form class="panel stack fortune-form" id="fortune-form">
@@ -608,69 +631,92 @@
     <section class="view profile-view" id="tools" aria-labelledby="tools-title" hidden>
         <div class="profile-header tools-header">
             <div>
-                <h1 id="tools-title">免费测算</h1>
-                <p class="muted">生日密码和血型分析在浏览器内完成，无需登录。</p>
+                <h1 id="tools-title">探索</h1>
+                <p class="muted">抽一组牌，做个性格测试，或看看生日和血型的趣味解读。</p>
             </div>
         </div>
-        <nav id="tools-sky-links" class="sky-links" aria-label="星盘、行运、合盘、月相与趣味探索"></nav>
-        <nav class="study-links" aria-label="学习与回顾">
-            <a href="#tarot"><span aria-hidden="true">♢</span>塔罗学习<small>78 张牌 · 牌义练习</small></a>
-            <a href="#spread"><span aria-hidden="true">✧</span>塔罗牌阵<small>抽牌 · 解读 · 日记</small></a>
-            <a href="#annual"><span aria-hidden="true">◈</span>年度回顾<small>日记 · 心情轨迹</small></a>
+        <nav id="tools-sky-links" class="explore-grid" aria-label="探索工具">
+            <a href="#spread">
+                <svg aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M22 19L8 24l11 37 16-5M50 19l14 5-11 37-16-5" fill="currentColor" fill-opacity=".15"/><rect x="21" y="10" width="30" height="46" rx="4" fill="#2c204a"/><rect x="25" y="14" width="22" height="38" rx="1"/><path d="M36 22q1 10 8 11-7 1-8 11-1-10-8-11 7-1 8-11Z" fill="currentColor"/></svg>
+                <span><strong>塔罗牌阵</strong><small>选牌阵，读牌面</small></span>
+            </a>
+            <a href="#tarot">
+                <svg aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M36 22Q25 12 7 15v39q18-3 29 6 11-9 29-6V15q-18-3-29 7v38Z" fill="currentColor" fill-opacity=".12"/><path d="M12 21q10-1 18 4M12 43q10-1 18 4m12-20q9-5 17-4m-17 12q9-5 17-4m-17 12q9-5 17-4"/><path d="M21 26l6 8-6 6-6-8Z"/></svg>
+                <span><strong>塔罗学习</strong><small>78 张牌与错题练习</small></span>
+            </a>
+            <a href="#tarot-journal">
+                <svg aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="10" width="39" height="53" rx="5" fill="currentColor" fill-opacity=".13"/><path d="M24 10v53M11 22h7m-7 12h7m-7 12h7M31 22h14m-14 8h9M37 52l2-9 21-21 6 6-21 21-8 3Zm18-25 6 6"/></svg>
+                <span><strong>塔罗日记</strong><small>回看抽牌与心得</small></span>
+            </a>
+            <a href="#personality">
+                <svg aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M36 61C14 45 6 36 8 24c3-15 22-16 28-3 6-13 25-12 28 3 2 12-6 21-28 37Z" fill="currentColor" fill-opacity=".13"/><path d="M15 34h11l5-8 7 19 5-11h14"/><circle cx="15" cy="34" r="2"/><circle cx="57" cy="34" r="2"/></svg>
+                <span><strong>性格探索</strong><small>8 道生活情境题</small></span>
+            </a>
+            <a href="#birthday-code">
+                <svg aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="14" width="48" height="46" rx="7" fill="currentColor" fill-opacity=".11"/><path d="M9 27h48M21 9v11M45 9v11M18 36h5m7 0h5m7 0h5M18 45h5m7 0h5m-17 8h5"/><path d="M52 37Q54 49 66 51Q54 53 52 65Q50 53 38 51Q50 49 52 37Z" fill="#242f62"/><path d="M52 45v12m-6-6h12"/></svg>
+                <span><strong>生日密码</strong><small>从生日读出数字主题</small></span>
+            </a>
+            <a href="#blood-analysis">
+                <svg aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M35 7C30 17 14 32 14 44a21 21 0 0 0 42 0C56 32 40 17 35 7Z" fill="currentColor" fill-opacity=".13"/><path d="M22 46q2 9 12 11M28 34l7-11M53 14h12m-6-6v12"/><path d="M43 32q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Z" fill="currentColor" fill-opacity=".6"/></svg>
+                <span><strong>血型分析</strong><small>了解性格与相处方式</small></span>
+            </a>
         </nav>
-        <a href="#weather" class="panel weather-tool">
-            <span><strong>天气测算</strong><span class="muted">结合城市天气与生日，或按指定日期查看基础运势。</span></span>
-            <span aria-hidden="true">→</span>
-        </a>
-        <button type="button" data-choose-pair class="panel weather-tool">
-            <span><strong>每日双人小任务</strong><span class="muted">选择两个星座和关系，邀请对方一起完成今天的事。</span></span>
-            <span aria-hidden="true">→</span>
-        </button>
-        <div class="tools-grid">
-            <article class="panel tool-card" aria-labelledby="password-title">
-                <header class="panel-heading">
-                    <h2 id="password-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h.2m3.8 0h.2"/></svg>生日密码</h2>
-                    <p>把公历生日的每位数字相加，再把所得数字继续相加，直到剩下 1 至 9。</p>
-                </header>
-                <form class="tool-form" id="password-form" method="post">
-                    <label for="password-birth">公历生日
-                        <input id="password-birth" type="date" min="0001-01-01" required>
-                    </label>
-                    <button class="button button-primary" type="submit">计算生日密码</button>
-                </form>
-                <section id="password-result" class="tool-result" aria-labelledby="password-result-title" hidden>
-                    <h3 id="password-result-title" tabindex="-1"></h3>
-                    <p id="password-calculation" class="tool-calculation"></p>
-                    <p id="password-description"></p>
-                    <p id="password-prompt" class="tool-prompt"></p>
-                </section>
-            </article>
-            <article class="panel tool-card" aria-labelledby="blood-title">
-                <header class="panel-heading">
-                    <h2 id="blood-title"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c-1 3-7 8-7 13a7 7 0 0 0 14 0c0-5-6-10-7-13ZM9 15q0 2 2 3"/></svg>血型分析</h2>
-                    <p>选择已知血型，阅读民间血型文化里的性格描述和相处建议。</p>
-                </header>
-                <form class="tool-form" id="blood-form" method="post">
-                    <div>
-                        <label for="blood-type">血型</label>
-                        <select id="blood-type" required>
-                            <option value="">请选择血型</option>
-                            <option value="A">A 型</option>
-                            <option value="B">B 型</option>
-                            <option value="O">O 型</option>
-                            <option value="AB">AB 型</option>
-                        </select>
-                    </div>
-                    <button class="button button-primary" type="submit">查看血型分析</button>
-                </form>
-                <section id="blood-result" class="tool-result" aria-labelledby="blood-result-title" hidden>
-                    <h3 id="blood-result-title" tabindex="-1"></h3>
-                    <p id="blood-description"></p>
-                    <p id="blood-prompt" class="tool-prompt"></p>
-                </section>
-            </article>
-        </div>
-        <p class="result-note">测算内容供娱乐与自我反思参考。</p>
+    </section>
+    <section class="view profile-view explore-detail" id="birthday-code" aria-labelledby="password-title" hidden>
+        <a href="#tools" class="text-button">← 返回探索</a>
+        <article class="panel tool-card">
+            <header class="panel-heading">
+                <svg class="tool-emblem" aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="14" width="48" height="46" rx="7" fill="currentColor" fill-opacity=".11"/><path d="M9 27h48M21 9v11M45 9v11M18 36h5m7 0h5m7 0h5M18 45h5m7 0h5m-17 8h5"/><path d="M52 37Q54 49 66 51Q54 53 52 65Q50 53 38 51Q50 49 52 37Z" fill="#242f62"/><path d="M52 45v12m-6-6h12"/></svg>
+                <div>
+                    <h1 id="password-title">生日密码</h1>
+                    <p>将公历生日的各位数字相加，重复计算直到只剩一位数。</p>
+                </div>
+            </header>
+            <form class="tool-form" id="password-form" method="post">
+                <label for="password-birth">公历生日
+                    <input id="password-birth" type="date" min="0001-01-01" required>
+                </label>
+                <button class="button button-primary" type="submit">计算生日密码</button>
+            </form>
+            <section id="password-result" class="tool-result" aria-labelledby="password-result-title" hidden>
+                <h2 id="password-result-title" tabindex="-1"></h2>
+                <p id="password-calculation" class="tool-calculation"></p>
+                <p id="password-description"></p>
+                <p id="password-prompt" class="tool-prompt"></p>
+            </section>
+        </article>
+        <p class="result-note">生日仅在本机计算，结果供娱乐与自我观察。</p>
+    </section>
+    <section class="view profile-view explore-detail" id="blood-analysis" aria-labelledby="blood-title" hidden>
+        <a href="#tools" class="text-button">← 返回探索</a>
+        <article class="panel tool-card">
+            <header class="panel-heading">
+                <svg class="tool-emblem" aria-hidden="true" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M35 7C30 17 14 32 14 44a21 21 0 0 0 42 0C56 32 40 17 35 7Z" fill="currentColor" fill-opacity=".13"/><path d="M22 46q2 9 12 11M28 34l7-11M53 14h12m-6-6v12"/><path d="M43 32q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Z" fill="currentColor" fill-opacity=".6"/></svg>
+                <div>
+                    <h1 id="blood-title">血型分析</h1>
+                    <p>选择你的血型，看看民间血型文化里的性格描述和相处建议。</p>
+                </div>
+            </header>
+            <form class="tool-form" id="blood-form" method="post">
+                <div>
+                    <label for="blood-type">血型</label>
+                    <select id="blood-type" required>
+                        <option value="">请选择血型</option>
+                        <option value="A">A 型</option>
+                        <option value="B">B 型</option>
+                        <option value="O">O 型</option>
+                        <option value="AB">AB 型</option>
+                    </select>
+                </div>
+                <button class="button button-primary" type="submit">查看血型分析</button>
+            </form>
+            <section id="blood-result" class="tool-result" aria-labelledby="blood-result-title" hidden>
+                <h2 id="blood-result-title" tabindex="-1"></h2>
+                <p id="blood-description"></p>
+                <p id="blood-prompt" class="tool-prompt"></p>
+            </section>
+        </article>
+        <p class="result-note">血型解读仅供娱乐。</p>
     </section>
     <section id="annual" class="shell" aria-labelledby="annual-title" hidden>
         <header class="sky-heading">
@@ -691,13 +737,8 @@
     </section>
     <section id="explore-view" class="shell" aria-labelledby="explore-title" hidden>
         <header class="sky-heading">
-            <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="explore-title">趣味探索</h1></div>
-            <nav aria-label="趣味探索项目">
-                <a href="#explore">每日抽卡</a>
-                <a href="#personality">趣味性格测试</a>
-                <a href="#quiz">星座答题</a>
-                <a href="#tarot">塔罗学习</a>
-            </nav>
+            <div><a href="#tools" class="text-button">← 探索</a><h1 id="explore-title">探索</h1></div>
+            <nav aria-label="相关功能"></nav>
         </header>
         <p id="explore-status" class="message" role="status" hidden></p>
         <div id="explore-stage"></div>
@@ -705,7 +746,7 @@
     </section>
     <section id="tarot-room" class="shell" aria-labelledby="spread-title" hidden>
         <header class="sky-heading">
-            <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="spread-title">塔罗牌阵</h1></div>
+            <div><a href="#tools" class="text-button">← 探索</a><h1 id="spread-title">塔罗牌阵</h1></div>
             <nav aria-label="塔罗工具">
                 <a href="#tarot">塔罗学习</a><a href="#spread">塔罗牌阵</a><a href="#tarot-journal">塔罗日记</a>
             </nav>
@@ -716,7 +757,7 @@
     </section>
     <section id="sky" class="shell" aria-labelledby="sky-title" hidden>
         <header class="sky-heading">
-            <div><a href="#tools" class="text-button">← 免费测算</a><h1 id="sky-title"></h1></div>
+            <div><a href="#fortune" class="text-button">← 星座问答</a><h1 id="sky-title"></h1></div>
             <div id="romance-modes" class="sky-pills" role="group" aria-label="选择月相主题" hidden>
                 <button data-mode="birth">出生月亮</button>
                 <button data-mode="pair" aria-pressed="true">双人月相</button>
@@ -1185,5 +1226,8 @@
 <script src="assets/skydata.js"></script>
 <script src="local.js"></script>
 <script src="portal.js"></script>
+<script src="yi-texts.js"></script>
+<script src="yi-core.js"></script>
+<script src="yi.js"></script>
 <script src="assets/stars.js"></script>
 </body></html>

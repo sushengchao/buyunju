@@ -274,7 +274,7 @@ function act(cmd){
   popup.close();commit(next);toast('已添加 '+count+' / '+all.length+' 件，请手动调整位置和大小。');break
  }
  case 'score':modal('布局分怎么算？','<p>从 100 分开始，按当前平面图检查房间和家具关系，每项扣分如下。</p>'+issues(room).map(f=>'<div class="spread detail"><span>'+f.title+'</span><b>−'+f.weight+'</b></div>').join('')+'<p>这是简化的布局检查，不是运势或安全鉴定。门口按一扇门宽预留，视线按平面投影估计。房间内的真实遮挡、照明、通道和个体感受需要现场确认。</p>'+btn('close','知道了','button full green'));break
- case 'about':modal('关于家居工作室','<p>卜运居 3.1 · 栖衡家居工作室</p><p>首次打开为演示卧室。可以新建空房间或使用模板。家具可拖动，在详情面板调整尺寸、方向或固定位置。装饰地毯仅作示意。</p><p>户型可分多个矩形区域，逐间校准门窗和试摆。手机默认离线，扫码授权后会将本次缩小关键帧、遮罩、深度、机位、模型及局部表面贴图交给配对工作站。扫码使用 jsQR（Apache 2.0）。电脑版可连接本机 GPU 服务进行训练。图片仅供本次编辑，档案和回访保存在本机的应用存储中，卸载或清除数据可能丢失。导出报告可通过打印保存。</p><p>本地识别采用 PP-MobileSeg、MI-GAN、Depth Anything V2 与 ONNX Runtime Web，图标来自 Lucide。建议基于平面几何规则，仅供参考。</p>'+btn('credits','开源许可','text'));break
+ case 'about':modal('关于家居工作室','<p>卜运居 4.0 · 栖衡家居工作室</p><p>首次打开为演示卧室。可以新建空房间或使用模板。家具可拖动，在详情面板调整尺寸、方向或固定位置。装饰地毯仅作示意。</p><p>户型可分多个矩形区域，逐间校准门窗和试摆。手机默认离线，扫码授权后会将本次缩小关键帧、遮罩、深度、机位、模型及局部表面贴图交给配对工作站。扫码使用 jsQR（Apache 2.0）。电脑版可连接本机 GPU 服务进行训练。图片仅供本次编辑，档案和回访保存在本机的应用存储中，卸载或清除数据可能丢失。导出报告可通过打印保存。</p><p>本地识别采用 PP-MobileSeg、MI-GAN、Depth Anything V2 与 ONNX Runtime Web，图标来自 Lucide。建议基于平面几何规则，仅供参考。</p>'+btn('credits','开源许可','text'));break
  case 'credits':modal('开源许可','<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">'+esc(threeLicense+'\n'+visionNotice+'\n'+licenses)+'</pre>');break
  }
 }

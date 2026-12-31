@@ -1,7 +1,7 @@
 from pathlib import Path
 import json,base64,re,zipfile
 web=Path('web')
-out=Path('output/release-3.1')
+out=Path('output/release-4.0')
 out.mkdir(exist_ok=True,parents=True)
 def read(path):return (web/path).read_text('utf-8')
 def encoded(data):return base64.b64encode(data).decode()

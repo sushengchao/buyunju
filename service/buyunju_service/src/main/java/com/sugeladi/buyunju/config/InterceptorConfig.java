@@ -24,6 +24,7 @@ public class InterceptorConfig extends WebMvcConfigurationSupport {
                 .addPathPatterns("/**")
                 .excludePathPatterns("/", "/assets/**", "/*.js", "/*.css", "/index.html", "/manifest.webmanifest")
                 .excludePathPatterns(AssistantController.PATH, AssistantController.PATH + "/")
+                .excludePathPatterns(AssistantController.YI_PATH)
                 .excludePathPatterns(AuthController.LOGIN_PATH, AuthController.LOGIN_PATH + "/",
                         AuthController.CAPTCHA_PATH, AuthController.CAPTCHA_PATH + "/")
                 .excludePathPatterns(DailyFortuneController.PATH, DailyFortuneController.PATH + "/")

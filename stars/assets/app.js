@@ -138,6 +138,9 @@ function isZodiacHome() {
     return !location.hash || location.hash === '#fortune';
 }
 
+const toolPages = ['tools', 'birthday-code', 'blood-analysis'];
+const activityTitles = {'#tarot':'塔罗学习', '#personality':'性格探索', '#quiz':'星座答题', '#explore':'每日星卡'};
+const starActivities = ['#explore', '#quiz'];
 function renderRoute() {
     assistant.reset();
     closePlans();
@@ -159,10 +162,11 @@ function renderRoute() {
     const onProfile = hash === '#profile';
     const onHistory = hash === '#history';
     const onAnnual = hash === '#annual';
-    const onTools = hash === '#tools';
+    const toolPage = toolPages.find(id => hash === '#' + id);
+    const onTools = Boolean(toolPage);
     const onSky = ['#chart', '#moon', '#romance', '#transits', '#synastry'].includes(hash);
     const onSpread = hash === '#spread' || hash === '#tarot-journal';
-    const onExplore = ['#explore', '#personality', '#quiz', '#tarot'].includes(hash);
+    const onExplore = Object.prototype.hasOwnProperty.call(activityTitles, hash);
     const onBirthday = hash === '#birthday';
     const onDaily = hash.startsWith('#daily?');
     const onWeather = hash === '#weather' || hash === '#reading';
@@ -190,7 +194,7 @@ function renderRoute() {
     byId('annual').hidden = !onAnnual;
     if (onAnnual) annual.show();
     else annual.leave();
-    byId('tools').hidden = !onTools;
+    for (const id of toolPages) byId(id).hidden = id !== toolPage;
     sky.route(onSky ? hash.slice(1) : '');
     byId('explore-view').hidden = !onExplore;
     if (onExplore) showExplore(hash);
@@ -198,7 +202,7 @@ function renderRoute() {
     byId('tarot-room').hidden = !onSpread;
     if (onSpread) showSpread(hash);
     else spreadView?.leave();
-    const activeLink = onTools || onWeather || onSky || onExplore || onSpread ? 'tools-link' : onHistory || onAnnual ? 'history-link'
+    const activeLink = onTools || (onExplore && !starActivities.includes(hash)) || onSpread ? 'tools-link' : onHistory || onAnnual ? 'history-link'
         : onProfile ? 'profile-link' : 'fortune-link';
     for (const link of document.querySelectorAll('.primary-nav a')) {
         if (link.id === activeLink) link.setAttribute('aria-current', 'page');
@@ -209,11 +213,11 @@ function renderRoute() {
     const homeZone = todayView.zone();
     const homeHref = homeSign ? dailyHash(homeSign, todayIn(homeZone), homeZone) : '#sign-picker';
     todayView.home(homeSign, homeHref);
-    const title = onAnnual ? '年度回顾' : hash === '#tarot' ? '塔罗学习' : onExplore ? '趣味探索' : onSky ? byId('sky-title').textContent : onTools ? '免费测算' : onHistory ? '历史记录' : onProfile ? '个人资料'
+    const title = onAnnual ? '年度回顾' : onExplore ? activityTitles[hash] : onSky ? byId('sky-title').textContent : onTools ? byId(toolPage).querySelector('h1').textContent : onHistory ? '历史记录' : onProfile ? '个人资料'
         : onBirthday ? '公历生日查星座' : onWeather || onDaily ? byId('reading-title').textContent : '十二星座';
     document.title = '卜运居 · ' + (onSpread ? byId('spread-title').textContent : title);
     if (onBirthday) birthdayInput.max = todayIn(shanghai);
-    if (onTools) byId('password-birth').max = todayIn(shanghai);
+    if (toolPage === 'birthday-code') byId('password-birth').max = todayIn(shanghai);
     if (hash === '#sign-picker') byId('sign-picker').scrollIntoView();
     else if (fromHome || !keepDailyPosition) window.scrollTo(0, 0);
     if (onHistory) {
@@ -684,13 +688,22 @@ async function showSpread(hash) {
     }
 }
 async function showExplore(hash) {
-    for (const link of document.querySelectorAll('#explore-view nav a')) {
-        if (link.hash === hash) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-    }
+    const stars = starActivities.includes(hash);
+    const view = byId('explore-view'), back = view.querySelector('header .text-button');
+    back.href = stars ? '#fortune' : '#tools';
+    back.textContent = stars ? '← 星座问答' : '← 探索';
+    byId('explore-title').textContent = activityTitles[hash];
+    const links = stars ? starActivities : ['#personality', '#tarot'];
+    view.querySelector('nav').replaceChildren(...links.map(target => {
+        const link = document.createElement('a');
+        link.href = target;
+        link.textContent = activityTitles[target];
+        if (target === hash) link.setAttribute('aria-current', 'page');
+        return link;
+    }));
     try {
         if (!exploreView) {
-            message('explore-status', '正在加载趣味探索…');
+            message('explore-status', '正在加载' + activityTitles[hash] + '…');
             const { setupExplore } = await import('./explore.js');
             if (location.hash !== hash) return;
             exploreView ??= setupExplore({ byId, message, preview, todayIn });
@@ -698,7 +711,7 @@ async function showExplore(hash) {
         exploreView.show(hash);
     } catch (error) {
         console.error(error);
-        message('explore-status', '趣味探索加载失败，请刷新页面重试。', 'error');
+        message('explore-status', activityTitles[hash] + '加载失败，请刷新页面重试。', 'error');
     }
 }
 const bookOptions = { byId, api, message, errorText, getToken: () => session?.accessToken, openLogin, todayIn, onUnauthorized,

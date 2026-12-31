@@ -21,6 +21,7 @@ import java.util.concurrent.Semaphore;
 @RestController
 public class AssistantController {
     public static final String PATH = "/api/v1/assistant/chat";
+    public static final String YI_PATH = "/api/v1/assistant/zhouyi";
     private final AssistantModel model;
     private final DailyFortuneService fortunes;
     private final ObjectMapper json;
@@ -44,6 +45,25 @@ public class AssistantController {
     @PostMapping(path = PATH, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> chat(HttpServletRequest http) throws IOException {
         return handle(http, false);
+    }
+
+    @PostMapping(path = YI_PATH, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> zhouyi(HttpServletRequest http) throws IOException {
+        return handle(http, false, true);
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    public static class YiPreview {
+        public boolean consent;
+        public String question;
+        public String passage;
+
+        void validate() {
+            if (!consent || question == null || question.trim().isEmpty() || question.length() > 500
+                    || passage == null || passage.trim().isEmpty() || passage.length() > 2500) {
+                throw new IllegalArgumentException();
+            }
+        }
     }
 
     @PostMapping(path = "/api/v1/me/journal/review", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -72,6 +92,10 @@ public class AssistantController {
     }
 
     private ResponseEntity<?> handle(HttpServletRequest http, boolean weekly) throws IOException {
+        return handle(http, weekly, false);
+    }
+
+    private ResponseEntity<?> handle(HttpServletRequest http, boolean weekly, boolean yi) throws IOException {
         String site = http.getHeader("Sec-Fetch-Site");
         if (site != null && !"same-origin".equals(site) && !"none".equals(site)) {
             return error(403, "请在卜运居页面内发起提问。");
@@ -91,8 +115,13 @@ public class AssistantController {
         AssistantQuestion question = null;
         AssistantReading reading = null;
         Review review = null;
+        YiPreview preview = null;
         try {
-            if (weekly) {
+            if (yi) {
+                preview = json.readValue(data, 0, size, YiPreview.class);
+                if (preview == null) throw new IllegalArgumentException();
+                preview.validate();
+            } else if (weekly) {
                 review = json.readValue(data, 0, size, Review.class);
                 if (review == null) throw new IllegalArgumentException();
                 review.validate();
@@ -103,17 +132,19 @@ public class AssistantController {
                 reading = AssistantReading.forQuestion(question, fortunes);
             }
         } catch (IllegalArgumentException | DateTimeException | IOException invalid) {
+            if (yi) return error(400, "请核对问题、所选卦文并确认发送。");
             if (weekly) return error(400, "请确认并选择同一周内至少两天的日记。");
             return error(400, "请检查星座、日期和问题内容，再试一次。");
         }
 
         String answer = null;
         String source = "builtin";
-        if ((weekly || question.useModel) && model.configured()) {
+        if ((yi || weekly || question.useModel) && model.configured()) {
             source = "fallback";
             if (slots.tryAcquire()) {
                 try {
-                    answer = weekly ? model.review(review.notes) : model.answer(question, reading);
+                    answer = yi ? model.interpretYi(preview.question, preview.passage)
+                            : weekly ? model.review(review.notes) : model.answer(question, reading);
                     if (answer != null) source = "ai";
                 } finally {
                     slots.release();
@@ -123,7 +154,7 @@ public class AssistantController {
         Map<String, String> result = new LinkedHashMap<>();
         result.put("source", source);
         if (answer != null) result.put("answer", answer);
-        else if (!weekly) result.put("answer", reading.suggest(question));
+        else if (!weekly && !yi) result.put("answer", reading.suggest(question));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result);
     }
 

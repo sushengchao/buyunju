@@ -1,7 +1,7 @@
 from pathlib import Path
 import os,shutil,subprocess,zipfile,sys,re
-dst=Path('output/service-3.1')
-Path('output/release-3.1').mkdir(exist_ok=True,parents=True)
+dst=Path('output/service-4.0')
+Path('output/release-4.0').mkdir(exist_ok=True,parents=True)
 classes=dst/'classes'
 lib=dst/'lib'
 lib.mkdir(exist_ok=True,parents=True)
@@ -28,7 +28,7 @@ else:
  (dst/'start.cmd').write_text(prefix+'echo http://127.0.0.1:8096/\n'+java+'LocalLauncher\npause\n')
  (dst/'create-account.cmd').write_text(prefix+java+'auth.PasswordHashes create-local\npause\n')
  if 'zip' in sys.argv:
-  with zipfile.ZipFile('output/release-3.1/卜运居-Web服务版.zip','w',zipfile.ZIP_DEFLATED) as z:
+  with zipfile.ZipFile('output/release-4.0/卜运居-Web服务版.zip','w',zipfile.ZIP_DEFLATED) as z:
    for p in dst.rglob('*'):
     if p.is_file() and p.relative_to(dst).parts[0] in ('classes','lib','start.cmd','create-account.cmd','start.sh','使用说明.txt'):z.write(p,p.relative_to(dst))
 print(len(paths),'libraries')
