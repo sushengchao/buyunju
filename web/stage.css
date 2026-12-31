@@ -1,0 +1,36 @@
+.stageBar,.stageTools,.measureHead,.measureRow{display:flex;align-items:center;gap:8px}
+.stageBar{margin-top:10px}
+.stageBar button{flex:1;padding:10px 0;border-radius:11px;background:#f5f6f1;color:#405b51;font-size:14px;border:1px solid #e3eae2}
+.stageBar button.selected{background:#e2eee6;border-color:#266a54;color:#174535}
+.stageBar small,.stageBar b{display:block}
+.stageBar small{margin-top:3px;font-size:12px;color:inherit}
+.schemeSummary{padding:14px 0}
+.schemeSummary strong{font-size:15px;color:#975127;white-space:nowrap}
+.schemeSummary p{font-size:14px;margin:4px 0;line-height:1.5}
+.schemeSummary .spread{gap:6px;font-size:15px}
+.stageTools .button{flex:1;padding:10px 3px}
+.stageFoot{display:flex;align-items:center;gap:6px;color:#61786e;font-size:12px;line-height:1.6;margin:10px 0}
+.stageSpin{border:2px solid #c0d2c7;border-top-color:#286a50;border-radius:50%;width:13px;height:13px;animation:turnStage 1s linear infinite}
+@keyframes turnStage{to{transform:rotate(360deg)}}
+#schemeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#schemeGrid article{display:flex;flex-direction:column;border:1px solid #dce4da;border-radius:14px;padding:14px}
+#schemeGrid article.chosen{border-color:#2c755a;background:#f5faf5}
+#schemeGrid article button{margin-top:auto}
+#schemeGrid article h3{margin:0 0 10px}
+#schemeGrid article canvas{display:block;max-width:100%;max-height:34dvh;margin:auto;border-radius:8px}
+#measurePhoto canvas{display:block;max-width:100%;max-height:43dvh;margin:auto;cursor:crosshair;border-radius:10px}
+.measureHead{margin:10px 0;justify-content:space-between;font-size:14px}
+.measureHead b{color:#1e5b43;font-size:19px}
+.measureRow{font-size:13px;padding:9px 0;border-top:1px solid #e5eae3}
+.measureRow>*{flex:1;text-align:right}
+.measureRow>*:first-child{text-align:left}
+@media(max-width:600px){
+ #schemeGrid{grid-template-columns:minmax(0,1fr)}
+ .stageBar{gap:4px}.stageBar button{font-size:12px}.stageBar small{font-size:11px}
+ .stageTools button.button{font-size:13px;gap:4px}
+ .schemeSummary .spread,.schemeSummary strong{font-size:13px}
+ .stageBar button b{font-weight:600}
+ .measureHead{gap:4px;font-size:12px}.measureHead b{font-size:15px}
+}
+@media(max-width:360px){.stageTools svg{display:none}.stageBar button{font-size:11px}}
+@media print{.schemeSummary{padding:4px 0}.schemeSummary p{margin:0}.sheet:has(.schemeSummary) .revPrint{max-height:215px}}

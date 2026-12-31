@@ -1,0 +1,188 @@
+/* Weekly review, shared tasks and opt-in reminders */
+#reminder-open {
+    position: relative; display: grid; place-items: center; width: 34px; height: 40px;
+    color: #c6d1f1; border: 0; padding: 0; background: transparent;
+}
+#reminder-open:hover { color: white; }
+#reminder-open[data-on]::after {
+    content: ''; position: absolute; width: 7px; height: 7px; top: 7px; right: 5px;
+    background: #81eddb; box-shadow: 0 0 9px #56eedd; border-radius: 50%;
+}
+.header-actions { gap: clamp(8px, 1.15vw, 18px); }
+.plan-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.plan-links > * {
+    display: flex; align-items: center; gap: 12px; padding: 15px 22px; color: #dedfff; font-size: 15px;
+    border-radius: 14px; border: 1px solid #344469; background: linear-gradient(115deg, #1c2547, #101731);
+}
+.plan-links span { font-size: 24px; color: #b0aeff; text-shadow: 0 0 10px #807bef; }
+.plan-links > *::after { content: '↗'; margin-left: auto; color: #b8bffe; }
+.plan-links > :hover { border-color: var(--purple); }
+button.weather-tool { text-align: left; color: var(--ink); width: 100%; }
+.plan-actions, .week-heading, .week-nav, .task-progress, .task-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+.plan-actions { margin-top: 18px; }
+.plan-actions .button, .plan-actions .ai-ask { min-height: 40px; padding: 9px 16px; }
+.plan-actions .text-button { min-height: 38px; font-size: 14px; }
+.space-panel {
+    background: url('./stars.svg') right top / 630px auto, radial-gradient(ellipse at 87% 0%, #35366e70, transparent 66%),
+        linear-gradient(115deg, #141d3d, #101832);
+    border-color: #7290db50; border-radius: 22px; position: relative; padding: clamp(18px, 2.6vw, 32px);
+}
+#week { margin-bottom: 24px; }
+.week-heading { justify-content: space-between; gap: 8px; }
+#week-title { font-size: 23px; margin-bottom: 5px; }
+#week-title::before { content: '✦'; color: #b1b4ff; text-shadow: 0 0 14px #746afc; margin-right: 9px; }
+.week-nav { background: #0b122b99; border: 1px solid #5368a85e; border-radius: 12px; gap: 0; }
+.week-nav button { color: #d9deff; background: none; border: none; padding: 0 13px; font-size: 21px; height: 38px; }
+#week-now { font-size: 14px; }
+.week-nav button:disabled { opacity: .35; }
+.week-nav button:enabled:hover { color: white; background: #bfc3ff14; border-radius: 10px; }
+.week-overview { display: grid; grid-template-columns: 40% minmax(0,1fr); gap: 5%; align-items: center; margin: 24px 0; }
+.week-metrics { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.week-metrics > div { display: grid; gap: 5px; text-align: center; }
+.week-metrics strong { font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.week-metrics small { color: #b2c1e1; font-size: 13px; }
+.week-ring {
+    background: radial-gradient(circle closest-side, #182143 88%, transparent 91%),
+        conic-gradient(from 0deg, #84e7ff, #a599ff var(--progress), #343f67 var(--progress));
+    width: 106px; aspect-ratio: 1; border-radius: 50%; place-content: center; box-shadow: 0 0 25px #628dec26;
+}
+#week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative; }
+#week-days::before {
+    content: ''; position: absolute; inset: 50% 7% auto; height: 1px;
+    background: linear-gradient(90deg,#373e70,#797dbb,#373e70);
+}
+#week-days button {
+    display: grid; gap: 10px; justify-items: center; padding: 8px 0; min-width: 0; color: #b6c3e4;
+    font-size: 13px; line-height: 1.4; background: none; border: none; border-radius: 12px;
+}
+#week-days button:hover { background: #8794ff18; }
+#week-days i {
+    width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; position: relative;
+    color: #8693c0; font: 600 15px var(--heading); background: #171e3b; border: 1px solid #445178;
+}
+#week-days [data-recorded=true] i {
+    color: white; border-color: #b7afff; background: radial-gradient(circle at 30% 20%,#89beff,#6754d3 70%);
+    box-shadow: 0 0 16px #787fff75, inset 0 1px 5px #fff4;
+}
+#week-prompt, #task-action, #week-result p { color: #d0d9f5; font-size: 15px; line-height: 1.8; overflow-wrap: anywhere; }
+#week-helpful { margin-top: 12px; color: var(--purple); font-size: 14px; }
+#week-helpful button, #week-result button {
+    border: 0; border-radius: 8px; background: #9b9bfb12; color: #c4cfff; padding: 10px 12px; text-align: left; line-height: 1.6;
+}
+#week-helpful button { display: block; width: 100%; margin-top: 8px; }
+#week-selection, #week-result { margin-top: 16px; padding: 18px; background: #090f26aa; border-radius: 14px; }
+#week-selection h3, #week-result strong { margin-bottom: 9px; font-size: 17px; color: #d9d8ff; }
+#week-result { color: var(--muted); font-size: 14px; }
+#week-result button { margin: 4px; }
+#week-result p { margin: 10px 0; }
+#week-notes { max-height: 40dvh; overflow: auto; margin-top: 10px; }
+#week-notes label {
+    display: flex; gap: 12px; align-items: flex-start; color: #d0dafa; padding: 12px 4px; border-top: 1px solid #303d63;
+    white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; cursor: pointer;
+}
+#week-notes input, .notice-opt input { width: 17px; height: 17px; min-height: 0; margin: 3px 0; flex: none; }
+#guest-notes { margin-top: 14px; }
+#guest-notes button { margin-top: 5px; font-size: 14px; }
+#guest-clear { color: var(--muted); }
+#pair-task { margin: 15px 0; isolation: isolate; }
+#pair-task h3 { font-size: 24px; margin: 16px 0 8px; }
+.task-meta, .task-progress { color: #b8c5e7; font-size: 13px; }
+#task-detail { text-wrap: balance; word-break: keep-all; line-height: 1.6; }
+.plan-label { font-size: 14px; color: #bcb6ff; font-weight: 600; }
+.task-progress { margin-top: 18px; }
+#task-trail { display: flex; gap: 7px; }
+#task-trail i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #6677aa; background: #283458; }
+#task-trail .checked { background: #8cece4; border-color: #aafff8; box-shadow: 0 0 9px #6bf6ff85; }
+#task-done[aria-pressed=true] { background: #1c404b; border-color: #448387; color: #affdfa; }
+#task-status { margin-top: 10px; font-size: 12px; }
+.task-art { float: right; width: 21%; max-width: 168px; aspect-ratio: 1.3; position: relative; margin-left: 16px; }
+.task-art::before, .task-art::after {
+    content: ''; position: absolute; inset: 22% 0; border: 1px solid #949cff85;
+    border-radius: 50%; transform: rotate(-26deg);
+}
+.task-art::after { transform: rotate(-40deg); border-style: dashed; border-color: #97aaff4f; }
+.task-art i {
+    position: absolute; border-radius: 50%; background: radial-gradient(circle at 33% 18%,#d5ffff,#8694fc 37%,#383981 75%);
+    box-shadow: inset 1px 1px 5px #fff7, 0 0 22px #9073ff77; width: 38%; aspect-ratio: 1; left: 17%; top: 35%;
+}
+.task-art i + i { width: 24%; top: 9%; left: 65%; background: radial-gradient(circle at 30% 18%,#fff8f0,#efade1,#8443af 80%); }
+.plan-dialog { width: min(510px, 94%); background: url('./stars.svg') top / 700px, linear-gradient(145deg, #1c264a, #10162d); border: 1px solid #50629b; border-radius: 22px; }
+body:has(.plan-dialog[open]) { overflow: hidden; }
+.plan-dialog h2 { font-size: 24px; margin: 0 28px 12px 0; }
+.plan-dialog .close-button { top: 12px; right: 12px; }
+#share-text { margin-top: 14px; line-height: 1.7; }
+#share-status, #reminder-status { color: #b7e6ff; margin-top: 12px; }
+#reminder-list { margin: 16px 0; }
+.reminder-row {
+    display: flex; flex-wrap: wrap; gap: 9px; align-items: center; padding: 13px 0;
+    border-bottom: 1px solid #7284c43d;
+}
+.reminder-row label, .notice-opt { display: flex; gap: 10px; align-items: center; cursor: pointer; font-size: 14px; }
+.reminder-row label { flex: 1 0 155px; }
+.reminder-row input[type=checkbox] {
+    appearance: none; margin: 0; padding: 3px; min-height: 0; width: 40px; height: 23px;
+    border-radius: 20px; background: #353e61; border: none;
+}
+.reminder-row input[type=checkbox]::after { content: ''; display: block; width: 17px; height: 17px; background: #e7eaff; border-radius: 50%; }
+.reminder-row input:checked { background: var(--primary); box-shadow: 0 0 12px #8583ff33; }
+.reminder-row input:checked::after { transform: translateX(17px); background: white; }
+.reminder-row select, .reminder-row input[type=time] { min-height: 38px; padding: 6px; width: auto; border-radius: 10px; }
+.notice-opt { margin: 10px 0; }
+#reminder-toast {
+    position: fixed; bottom: calc(var(--mobile-nav-space, 0px) + 16px); right: 16px; z-index: 9;
+    width: min(380px, 100% - 32px); border: 1px solid #7b90e7; padding: 22px; border-radius: 18px;
+    background: linear-gradient(120deg, #292f62, #121938); box-shadow: 0 20px 60px #020519b0;
+}
+#reminder-toast p { color: #cfd6f6; font-size: 14px; margin-top: 12px; }
+#reminder-toast .close-button { top: 5px; right: 5px; }
+@media (min-width: 761px) and (max-width: 1180px) {
+    .music-expand span { display: none; }
+    .music-expand { width: 32px; }
+    .header-actions { gap: 7px; }
+}
+@media (min-width: 761px) and (max-width: 840px) {
+    .primary-nav { gap: 12px; }
+    .header-actions .account-button { padding-inline: 11px; }
+    .brand { font-size: 19px; }
+}
+@media (min-width: 921px) and (max-width: 970px) {
+    .masthead { gap: 16px; }
+    .primary-nav { gap: 22px; }
+}
+@media (max-width: 850px) {
+    .week-overview { grid-template-columns: minmax(0,1fr); gap: 12px; margin: 18px 0; }
+    .week-metrics { justify-content: space-evenly; }
+    .plan-links { gap: 8px; }
+    .plan-links > * { padding: 12px 10px; font-size: 14px; gap: 5px; }
+    .week-ring { width: 90px; }
+    .week-metrics strong { font-size: 21px; }
+}
+@media (max-width: 600px) {
+    .profile-header { flex-wrap: wrap; }
+    .plan-links { grid-template-columns: 1fr; }
+    .plan-links > * { padding: 9px 16px; gap: 14px; }
+    .week-ring { width: 76px; }
+    .week-metrics small { font-size: 12px; }
+    .week-metrics strong { font-size: 18px; }
+    #week-days button { font-size: 11px; }
+    #week-days i { width: 26px; height: 26px; }
+    .plan-actions { gap: 8px; }
+    .plan-actions .button, .plan-actions .ai-ask { padding-inline: 11px; font-size: 13px; }
+    #week-selection, #week-result { padding: 12px; }
+    .task-art { width: 86px; }
+    .task-meta { gap: 5px; }
+    #task-detail { display: flex; flex-wrap: wrap; column-gap: 6px; }
+    #pair-task h3 { font-size: 21px; }
+    .reminder-row label { flex-basis: 100%; }
+    .reminder-row input[type=time] { flex: 1; }
+}
+@media (max-width: 350px) {
+    .masthead { gap: 4px; }
+    .header-actions { gap: 2px; }
+    .brand { gap: 3px; font-size: 18px; }
+    #week-days button { font-size: 10px; }
+    #week-days i { width: 22px; height: 22px; }
+    .week-metrics { flex-wrap: wrap; }
+}

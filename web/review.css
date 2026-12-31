@@ -1,0 +1,24 @@
+.revStats{font-size:13px;color:#517060;padding:3px 0 13px}
+.revTabs{display:flex;padding:4px;background:#eaf0e9;border-radius:13px;margin-bottom:10px}
+.revTabs button{flex:1;border-radius:10px;font-size:14px;color:#365a50;padding:9px 0}
+.revTabs button.active{background:white;box-shadow:0 1px 5px #24433319;font-weight:700}
+.revTabs button:disabled{opacity:.48;cursor:default}
+#revImages figure{margin:0;text-align:center}
+#revImages canvas{display:block;background:#f3f3f0;max-width:100%;max-height:47dvh;width:auto;height:auto;border-radius:10px;margin:auto;cursor:pointer}
+#revImages figcaption{font-size:12px;color:#63796e;margin-top:5px}
+#revImages.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.revTools{gap:7px;margin:5px 0}.revTools small{line-height:1.5}.revTools .text{flex-shrink:0}
+.revChips{gap:6px}.revChips .choice{font-size:13px;min-height:32px;padding:6px 11px}
+.revChips .flagged{color:#a44a24;background:#fff1e6;border-color:#ecc29e}
+.revEdit{display:flex;align-items:center;background:#f3f2ea;padding:12px;border-radius:10px;gap:10px;margin:9px 0}
+.revEdit label{flex:1}.revEdit select{margin:5px 0 0}
+.whereList{margin-top:12px;color:#356753;font-size:13px}.whereList summary{cursor:pointer}.whereList .reportLine{font-size:13px}
+.finding{padding:12px 0;border-top:1px solid #dae3da;break-inside:avoid}
+.finding i{display:inline-block;background:#b94f2a;border-radius:5px;color:white;font:600 13px/23px sans-serif;text-align:center;width:23px;margin-right:8px}
+.finding p{margin:6px 0;color:#52665d;font-size:14px}
+.finding strong{font-size:13px;color:#246552}
+.revPrint{display:block;max-height:32vh;max-width:100%;margin:auto}
+@media(max-width:560px){#revImages.pair{grid-template-columns:1fr}#revImages.pair canvas{max-height:29dvh}.revTabs button{font-size:13px}.revStats{font-size:12px}}
+@media print{.revPrint{max-height:285px;max-width:100%}.finding i{print-color-adjust:exact}}
+
+.compareDialog{width:min(1080px,95vw)}

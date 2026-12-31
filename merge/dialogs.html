@@ -1,0 +1,28 @@
+<dialog id="finder" aria-labelledby="finderLabel">
+ <div class="finderbox">
+  <div class="found-head"><h2 id="finderLabel">查找功能</h2><button id="exitFinder" aria-label="关闭搜索">×</button></div>
+  <input id="toolquery" aria-label="关键词" type="search" autocomplete="off" maxlength="50" placeholder="搜索功能，例如户型、配对、日记">
+  <div id="found" aria-live="polite"></div>
+ </div>
+</dialog>
+<dialog id="privacyInfo" aria-labelledby="privacyLabel">
+ <div class="finderbox">
+  <div class="found-head"><h2 id="privacyLabel">数据与隐私</h2><button id="privacyDone" aria-label="关闭说明">×</button></div>
+  <div class="policyText">
+   <h3>家居照片和走拍</h3><p>房间照片、户型和视频默认在本机分析。只有主动连接并使用工作站时，才会向你配对的设备发送重建或渲染所需数据。使用 ARCore 时可在扫描页查看 Google 的处理说明。</p>
+   <h3>本机记录</h3><p>布局草稿、空间档案、星座偏好和最近使用的工具保存在当前浏览器或手机。空间档案可逐项删除。访客日记需手动启用，可在历史记录中清除。清除应用数据会一并清空本机档案。</p>
+   <button type="button" id="clearTools">清除最近使用的工具</button>
+   <h3>联网与分享</h3><p>服务版会将查询提交到所连接的卜运居服务。登录后账号资料和日记等由该服务保存。查询实时天气时，服务会向天气供应商查询位置与天气。小卜启用在线模型时会向配置的模型发送问题及选中的上下文。分享前请确认内容，导出的三维文件可能包含住宅影像。</p>
+   <h3>使用范围</h3><p>星座与风水内容供娱乐、文化体验和自我观察。模型及尺寸为估算，移动家具或施工前请核对实物尺寸、承重与通行空间。</p>
+   <small>卜运居 3.1.0 · 星座与家居</small>
+  </div>
+ </div>
+</dialog>
+<dialog id="serviceInfo" aria-labelledby="serviceTitle">
+ <div class="finderbox">
+  <div class="found-head"><h2 id="serviceTitle">连接卜运居服务</h2><button type="button" id="serviceClose" aria-label="关闭服务说明">×</button></div>
+  <div class="policyText"><p id="whyService"></p>
+  <p>继续使用访客模式也能查看运势、保存本机日记、分析房间和编辑三维布局。</p>
+  <button type="button" id="goService">重新检测</button></div>
+ </div>
+</dialog>

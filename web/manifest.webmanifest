@@ -1,0 +1,21 @@
+{
+  "name": "卜运居 · 星座与家居",
+  "short_name": "卜运居",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101327",
+  "theme_color": "#101327",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/small.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
